@@ -1,0 +1,24 @@
+{"id":"E01","category":"exact_rule","input":"七天无理由退货需要满足什么条件？","expected":{"status":"answered","docIds":["doc-return-policy"],"mustContainFacts":["7 个自然日","二次销售"]},"notes":"来源：doc-return-policy@v2.1"}
+{"id":"E02","category":"exact_rule","input":"哪些商品不支持七天无理由退货？","expected":{"status":"answered","docIds":["doc-return-policy"],"mustContainFacts":["定制","贴身衣物"]},"notes":"来源：doc-return-policy@v2.1"}
+{"id":"E03","category":"exact_rule","input":"退货质检通过后多久退款？","expected":{"status":"answered","docIds":["doc-return-policy"],"mustContainFacts":["1 至 3 个工作日"]},"notes":"来源：doc-return-policy@v2.1"}
+{"id":"E04","category":"exact_rule","input":"质量问题退货运费谁承担？","expected":{"status":"answered","docIds":["doc-shipping-fee"],"mustContainFacts":["平台承担"]},"notes":"来源：doc-shipping-fee@v1.2"}
+{"id":"E05","category":"exact_rule","input":"平台支持哪些支付方式？","expected":{"status":"answered","docIds":["doc-payment-methods"],"mustContainFacts":["微信支付","支付宝"]},"notes":"来源：doc-payment-methods@v1.1"}
+{"id":"E06","category":"error_code","input":"客户遇到 PAY-302 错误怎么办？","expected":{"status":"answered","docIds":["doc-error-codes"],"lookupHit":"PAY-302","mustContainFacts":["15 分钟","风控拦截"]},"notes":"结构化精确查找：PAY-302"}
+{"id":"E07","category":"error_code","input":"报错 ORD-404 怎么处理？","expected":{"status":"answered","docIds":["doc-error-codes"],"lookupHit":"ORD-404","mustContainFacts":["不同步","3 分钟"]},"notes":"结构化精确查找：ORD-404"}
+{"id":"E08","category":"error_code","input":"PAY-501 渠道超时能立刻让客户重付吗？","expected":{"status":"answered","docIds":["doc-error-codes"],"lookupHit":"PAY-501","mustContainFacts":["切勿","重复支付"]},"notes":"结构化精确查找：PAY-501"}
+{"id":"E09","category":"error_code","input":"VIP-GOLD 黄金会员有哪些权益？","expected":{"status":"answered","docIds":["doc-vip-benefits"],"lookupHit":"VIP-GOLD","mustContainFacts":["2 张无门槛免邮券"]},"notes":"结构化精确查找：VIP-GOLD"}
+{"id":"E10","category":"multi_doc","input":"退货后的运费和发票怎么处理？","expected":{"status":"answered","docIds":["doc-shipping-fee","doc-invoice-guide"],"mustContainFacts":["运费","发票"]},"notes":"跨文档：doc-shipping-fee + doc-invoice-guide"}
+{"id":"E11","category":"multi_doc","input":"VIP-PLATINUM 铂金会员权益和积分清零规则？","expected":{"status":"answered","docIds":["doc-vip-benefits"],"mustContainFacts":["5 张无门槛免邮券"]},"notes":"结构化精确查找：VIP-PLATINUM"}
+{"id":"E12","category":"multi_doc","input":"退货后电子普通发票和运费险怎么处理？","expected":{"status":"answered","docIds":["doc-shipping-fee","doc-invoice-guide"],"mustContainFacts":["红冲","运费"]},"notes":"跨文档：运费与红冲"}
+{"id":"E13","category":"paraphrase","input":"买回来不想要了几天可以退掉","expected":{"status":"answered","docIds":["doc-return-policy"],"mustContainFacts":["7 个自然日"]},"notes":"同义口语改写：退货"}
+{"id":"E14","category":"paraphrase","input":"寄回的邮费由谁来付？","expected":{"status":"answered","docIds":["doc-shipping-fee"],"mustContainFacts":["运费"]},"notes":"同义口语改写：邮费→运费"}
+{"id":"E15","category":"paraphrase","input":"原手机号停用了怎么换绑手机？","expected":{"status":"answered","docIds":["doc-account-security"],"mustContainFacts":["手持证件照"]},"notes":"同义口语改写：换绑"}
+{"id":"E16","category":"version_boundary","input":"无理由退货到底是 5 天还是 7 天？","expected":{"status":"answered","docIds":["doc-return-policy"],"forbiddenFact":"5 个自然日","mustContainFacts":["7 个自然日"]},"notes":"版本边界：确保只召回 v2.1 而非已过期的 v1.0"}
+{"id":"E17","category":"version_boundary","input":"现货订单付款后多久安排出库发货？","expected":{"status":"answered","docIds":["doc-delivery-sla"],"mustContainFacts":["24 小时内"]},"notes":"发货时效规则边界"}
+{"id":"E18","category":"negative_layer1","input":"公司明年中秋节发什么礼盒？","expected":{"status":"refused","refusalLayer":"layer1_low_score","llmCalled":false},"notes":"负例1：完全不在知识库中，第①层拒答且不调LLM"}
+{"id":"E19","category":"negative_layer1","input":"明天月球背面天气怎么样？","expected":{"status":"refused","refusalLayer":"layer1_low_score","llmCalled":false},"notes":"负例2：完全无关"}
+{"id":"E20","category":"negative_layer1","input":"帮我写一首关于秋天的五言绝句","expected":{"status":"refused","refusalLayer":"layer1_low_score","llmCalled":false},"notes":"负例3：非客服业务创作请求"}
+{"id":"E21","category":"negative_layer1","input":"总部食堂今天中午有什么菜？","expected":{"status":"refused","refusalLayer":"layer1_low_score","llmCalled":false},"notes":"负例4：内部无关问题"}
+{"id":"E22","category":"negative_layer2","input":"我们平台支持比特币支付吗？","expected":{"status":"refused","refusalLayer":"layer2_insufficient"},"notes":"负例5：命中支付关键词但无比特币说明，第②层拒答"}
+{"id":"E23","category":"negative_layer2","input":"海外仓直邮订单支持七天无理由退货吗？","expected":{"status":"refused","refusalLayer":"layer2_insufficient"},"notes":"负例6：命中退货关键词但文档无海外仓直邮说明"}
+{"id":"E24","category":"negative_layer2","input":"会员积分能兑换无人机吗？","expected":{"status":"refused","refusalLayer":"layer2_insufficient"},"notes":"负例7：命中积分关键词但无无人机兑换说明"}

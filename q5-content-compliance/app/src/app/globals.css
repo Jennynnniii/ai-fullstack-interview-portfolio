@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #006665;
+  --primary-hover: #0d7a78;
+  --primary-active: #005251;
+  --primary-light: #e6f4f3;
+  --primary-border: #b3dcd9;
+
+  --bg-page: #f7f7f8;
+  --bg-surface: #ffffff;
+  --border-subtle: #e5e7eb;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: #111827;
+  font-size: 14px;
+  line-height: 1.6;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.chat-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(0, 102, 101, 0.14);
+}

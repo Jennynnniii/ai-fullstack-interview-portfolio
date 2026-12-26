@@ -1,0 +1,23 @@
+# 依赖与构建产物
+app/node_modules/
+app/.next/
+app/out/
+app/coverage/
+app/playwright-report/
+app/test-results/
+app/blob-report/
+
+# 环境变量与本地密钥
+.env
+.env.local
+app/.env
+app/.env.local
+app/.env.*.local
+
+# 运行时数据与缓存
+app/data/runtime/
+*.log
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+app/next-env.d.ts

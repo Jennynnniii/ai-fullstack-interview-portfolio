@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>客服知识库问答工作台 — UI 原型 (Gate 1)</title>
+  <style>
+    :root {
+      --bg: #F6F7F8;
+      --surface: #FFFFFF;
+      --surface-muted: #F0F2F4;
+      --border: #E2E5E9;
+      --text: #182026;
+      --text-muted: #5C6773;
+      --accent: #0F5C5C;
+      --accent-soft: #E6F2F2;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 84px;
+    }
+    button, input, textarea { font-family: inherit; }
+    .mono { font-family: var(--mono); }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .scenario-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scenario-btn {
+      font-size: 12px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .scenario-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .scenario-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn {
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-warn { background: var(--warn-soft); color: var(--warn); border-color: #FCD34D; }
+    .btn:focus-visible, .scenario-btn:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Layout A: Two column */
+    .layout-a {
+      max-width: 1240px;
+      margin: 20px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    /* Layout C: Three column */
+    .layout-c {
+      max-width: 1380px;
+      margin: 20px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 240px 1.35fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #FAFBFC;
+    }
+    .panel-body { padding: 16px; }
+    .query-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .query-input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .answer-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      background: var(--surface);
+    }
+    .answer-card.refused {
+      border-color: #F59E0B;
+      background: #FFFBEB;
+    }
+    .answer-card.layer3 {
+      border-color: #DC2626;
+      background: #FEF2F2;
+    }
+    .cite-sup {
+      display: inline-block;
+      min-width: 18px;
+      height: 18px;
+      line-height: 18px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #99C6C6;
+      border-radius: 4px;
+      padding: 0 4px;
+      margin: 0 2px;
+      cursor: pointer;
+      vertical-align: super;
+    }
+    .cite-sup.active { background: var(--accent); color: #fff; }
+    .chunk-item {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      background: var(--surface);
+    }
+    .chunk-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .chunk-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .trace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .trace-cell {
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .trace-label { color: var(--text-muted); font-size: 11px; }
+    .trace-val { font-weight: 600; font-family: var(--mono); margin-top: 2px; }
+
+    /* Layout B: Ticket host + floating Cmd+K */
+    .ticket-bg {
+      max-width: 1040px;
+      margin: 24px auto;
+      padding: 0 20px;
+      position: relative;
+    }
+    .ticket-mock {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      opacity: 0.72;
+    }
+    .cmdk-float {
+      max-width: 680px;
+      margin: -90px auto 0;
+      position: relative;
+      z-index: 10;
+      background: var(--surface);
+      border: 1px solid #99C6C6;
+      border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(24,32,38,0.16);
+      overflow: hidden;
+    }
+    .doc-list-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .doc-list-item:last-child { border-bottom: none; }
+
+    /* Floating Prototype Switcher */
+    .switcher {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #182026;
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+      z-index: 50;
+      font-size: 12px;
+    }
+    .switcher button {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .switcher button:hover { background: rgba(255,255,255,0.28); }
+    .toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: #182026;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      z-index: 60;
+    }
+    @media (max-width: 900px) {
+      .layout-a, .layout-c { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    const SCENARIOS = [
+      {
+        id: 's1',
+        label: '1. 精准规则（七天无理由）',
+        query: '七天无理由退货需要满足什么条件？',
+        status: 'answered',
+        refusalLayer: 'none',
+        llmCalled: true,
+        latencyMs: 42,
+        topScore: 0.91,
+        answerParts: [
+          { text: '签收次日起 7 天内可申请无理由退货，商品需保持完好、未拆封影响二次销售且配件发票齐全。', cite: 1 },
+          { text: '贴身衣物、定制商品与鲜活易腐品类不支持七天无理由退货。', cite: 2 }
+        ],
+        chunks: [
+          {
+            idx: 1,
+            chunkId: 'doc-return-policy@v2.1#c1',
+            title: '七天无理由退货规则',
+            version: 'v2.1',
+            heading: '申请条件',
+            score: 0.91,
+            bm25: 0.88,
+            sem: 0.94,
+            snippet: '消费者自签收商品次日起 7 个自然日内可发起无理由退货。退回商品须保持原包装完整、吊牌未剪、配件与赠品齐全，不影响二次销售。'
+          },
+          {
+            idx: 2,
+            chunkId: 'doc-return-policy@v2.1#c2',
+            title: '七天无理由退货规则',
+            version: 'v2.1',
+            heading: '不适用情形',
+            score: 0.84,
+            bm25: 0.79,
+            sem: 0.89,
+            snippet: '以下商品不支持七天无理由退货：个人定制类、鲜活易腐类、已拆封的贴身衣物以及数字化权益卡券。'
+          }
+        ]
+      },
+      {
+        id: 's2',
+        label: '2. 错误码（PAY-302）',
+        query: '客户遇到 PAY-302 错误怎么办？',
+        status: 'answered',
+        refusalLayer: 'none',
+        llmCalled: true,
+        latencyMs: 38,
+        topScore: 0.96,
+        answerParts: [
+          { text: 'PAY-302 表示支付网关风控拦截（常见于短时间重复下单或异地异常设备）。请引导客户等待 15 分钟后更换原绑卡重试。', cite: 1 },
+          { text: '若 15 分钟后仍触发 PAY-302，请核实客户实名信息后升级至「资金安全组」工单队列处理。', cite: 2 }
+        ],
+        chunks: [
+          {
+            idx: 1,
+            chunkId: 'doc-error-codes@v1.4#c3',
+            title: '支付异常错误码排障手册',
+            version: 'v1.4',
+            heading: 'PAY-302 风控拦截',
+            score: 0.96,
+            bm25: 0.99,
+            sem: 0.82,
+            snippet: '错误码 PAY-302：支付网关触发风控拦截。常见原因包括 5 分钟内连续下单超过 3 次、代理 IP 异常。标准话术：请客户等待 15 分钟后使用本人常用设备重试。'
+          },
+          {
+            idx: 2,
+            chunkId: 'doc-error-codes@v1.4#c4',
+            title: '支付异常错误码排障手册',
+            version: 'v1.4',
+            heading: '升级路径',
+            score: 0.78,
+            bm25: 0.71,
+            sem: 0.80,
+            snippet: '如客户冷却 15 分钟并更换常用网络后仍报 PAY-302，收集订单号与截图，派单至资金安全组人工复核，承诺 2 小时内回复。'
+          }
+        ]
+      },
+      {
+        id: 's3',
+        label: '3. 跨文档综合',
+        query: '退货成功后的运费和发票怎么处理？',
+        status: 'answered',
+        refusalLayer: 'none',
+        llmCalled: true,
+        latencyMs: 55,
+        topScore: 0.86,
+        answerParts: [
+          { text: '质量问题退货运费由平台承担，非质量问题无理由退货运费由客户自理（已购运费险可按保单理赔）。', cite: 1 },
+          { text: '退货完成后，电子普通发票将自动红冲作废；如为纸质专票，客户需先寄回原件再办退款。', cite: 2 }
+        ],
+        chunks: [
+          {
+            idx: 1,
+            chunkId: 'doc-shipping-fee@v1.2#c2',
+            title: '退换货运费承担规范',
+            version: 'v1.2',
+            heading: '运费归属',
+            score: 0.86,
+            bm25: 0.82,
+            sem: 0.90,
+            snippet: '因商品质量问题或发错货导致的退换货，往返运费由平台承担。七天无理由退货由客户自行承担寄回运费，如订单含运费险则优先赔付首重。'
+          },
+          {
+            idx: 2,
+            chunkId: 'doc-invoice-guide@v1.0#c3',
+            title: '发票开具与红冲指引',
+            version: 'v1.0',
+            heading: '退货发票处理',
+            score: 0.81,
+            bm25: 0.78,
+            sem: 0.85,
+            snippet: '整单退货完成后系统将在 24 小时内自动红冲电子普通发票；已开具的纸质增值税专用发票须寄回财务部签收后方可放行退款。'
+          }
+        ]
+      },
+      {
+        id: 's4',
+        label: '4. 无答案（第①层拒答）',
+        query: '公司明年中秋节发什么礼盒？',
+        status: 'refused',
+        refusalLayer: 'layer1_low_score',
+        llmCalled: false,
+        latencyMs: 9,
+        topScore: 0.14,
+        refusalMsg: '知识库中未检索到与该问题足够相关的生效文档，因此无法回答（未调用 LLM）。建议一键上报知识缺口。',
+        chunks: []
+      },
+      {
+        id: 's5',
+        label: '5. 陷阱问题（第②层拒答）',
+        query: '我们平台支持比特币支付吗？',
+        status: 'refused',
+        refusalLayer: 'layer2_insufficient',
+        llmCalled: true,
+        latencyMs: 41,
+        topScore: 0.62,
+        refusalMsg: '已召回支付相关片段，但文档中未提及「比特币支付」是否支持。为避免编造承诺，已按第②层守卫拒答。',
+        chunks: [
+          {
+            idx: 1,
+            chunkId: 'doc-payment-methods@v1.1#c1',
+            title: '支持的支付方式说明',
+            version: 'v1.1',
+            heading: '可用渠道',
+            score: 0.62,
+            bm25: 0.60,
+            sem: 0.64,
+            snippet: '当前支持微信支付、支付宝、银联借记卡与企业对公转账四种渠道。暂未收录任何关于加密货币或数字资产支付的说明。'
+          }
+        ]
+      },
+      {
+        id: 's6',
+        label: '故障演示：伪造引用（第③层拦截）',
+        query: '会员积分过期能延期吗？',
+        status: 'refused',
+        refusalLayer: 'layer3_citation_guard',
+        llmCalled: true,
+        latencyMs: 47,
+        topScore: 0.72,
+        refusalMsg: '触发第③层引用合法性守卫：模型输出引用了未在本次召回列表中的片段 [doc-fake@v9.9#c1]，已强制整条降级为拒答。',
+        chunks: [
+          {
+            idx: 1,
+            chunkId: 'doc-vip-points@v1.0#c1',
+            title: '会员积分规则',
+            version: 'v1.0',
+            heading: '有效期说明',
+            score: 0.72,
+            bm25: 0.70,
+            sem: 0.74,
+            snippet: '会员积分按自然年滚动清零，每年 12 月 31 日清理上一年度未使用的积分。'
+          }
+        ]
+      }
+    ];
+
+    const VARIANTS = [
+      { key: 'A', name: '双栏对照（推荐）' },
+      { key: 'B', name: 'Cmd+K 悬浮面板' },
+      { key: 'C', name: '三栏知识工作台' }
+    ];
+
+    let state = {
+      variant: new URLSearchParams(location.search).get('variant') || 'A',
+      scenarioId: 's1',
+      activeCite: 1,
+      rightTab: 'evidence',
+      toast: null,
+      gapReported: {}
+    };
+
+    function setVariant(v) {
+      state.variant = v;
+      const u = new URL(location.href);
+      u.searchParams.set('variant', v);
+      history.replaceState(null, '', u);
+      render();
+    }
+
+    function showToast(msg) {
+      state.toast = msg;
+      render();
+      setTimeout(() => { state.toast = null; render(); }, 2200);
+    }
+
+    function getScenario() {
+      return SCENARIOS.find(s => s.id === state.scenarioId) || SCENARIOS[0];
+    }
+
+    function copyScript() {
+      const s = getScenario();
+      if (s.status !== 'answered') return;
+      const clean = s.answerParts.map(p => p.text).join('');
+      navigator.clipboard?.writeText(clean).catch(() => {});
+      showToast('已复制无角标对外话术：' + clean.slice(0, 22) + '…');
+    }
+
+    function reportGap() {
+      const s = getScenario();
+      state.gapReported[s.id] = true;
+      showToast('已上报知识缺口工单（状态：open）');
+      render();
+    }
+
+    function renderAnswerCard(s) {
+      const isLayer3 = s.refusalLayer === 'layer3_citation_guard';
+      const cls = s.status === 'answered' ? 'answer-card' : (isLayer3 ? 'answer-card layer3' : 'answer-card refused');
+      if (s.status === 'answered') {
+        const html = s.answerParts.map(p =>
+          `${p.text}<button class="cite-sup ${state.activeCite === p.cite ? 'active' : ''}" onclick="state.activeCite=${p.cite};state.rightTab='evidence';render()">[${p.cite}]</button>`
+        ).join(' ');
+        return `
+          <div class="${cls}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+              <span class="badge">已验证回答 · ${s.chunks.length} 条有效引用</span>
+              <span class="mono" style="font-size:11px;color:var(--text-muted)">${s.latencyMs}ms · topScore ${s.topScore.toFixed(2)}</span>
+            </div>
+            <div style="font-size:14.5px;line-height:1.75">${html}</div>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-primary" onclick="copyScript()">复制对外话术（去角标）</button>
+              <button class="btn" onclick="showToast('已记录点赞信号')">有帮助</button>
+              <button class="btn" onclick="showToast('已记录点踩信号')">需改进</button>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="${cls}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+            <span class="badge ${isLayer3 ? 'badge-danger' : 'badge-warn'}">${s.refusalLayer}</span>
+            <span class="mono" style="font-size:11px;color:var(--text-muted)">${s.latencyMs}ms · llmCalled=${s.llmCalled}</span>
+          </div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px">不知道，当前生效知识库不足以回答该问题。</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px">${s.refusalMsg}</div>
+          <button class="btn btn-warn" onclick="reportGap()" ${state.gapReported[s.id] ? 'disabled' : ''}>
+            ${state.gapReported[s.id] ? '已上报知识缺口（open）' : '一键上报知识缺口'}
+          </button>
+        </div>`;
+    }
+
+    function renderRightPanel(s) {
+      const content = state.rightTab === 'evidence'
+        ? (s.chunks.length === 0
+            ? `<div style="font-size:13px;color:var(--text-muted)">无召回片段（低于阈值 0.35，未调用 LLM）。</div>`
+            : s.chunks.map(c => `
+                <div class="chunk-item ${state.activeCite === c.idx ? 'active' : ''}" onclick="state.activeCite=${c.idx};render()">
+                  <div class="chunk-meta">
+                    <span><strong>[${c.idx}] ${c.title}</strong> · ${c.heading}</span>
+                    <span class="mono">${c.version} · score ${c.score.toFixed(2)}</span>
+                  </div>
+                  <div style="font-size:12.5px;margin-bottom:4px">${c.snippet}</div>
+                  <div class="mono" style="font-size:11px;color:var(--text-muted)">${c.chunkId} (BM25:${c.bm25.toFixed(2)} / SEM:${c.sem.toFixed(2)})</div>
+                </div>`).join(''))
+        : `<div class="trace-grid">
+            <div class="trace-cell"><div class="trace-label">Provider</div><div class="trace-val">mock</div></div>
+            <div class="trace-cell"><div class="trace-label">总耗时</div><div class="trace-val">${s.latencyMs} ms</div></div>
+            <div class="trace-cell"><div class="trace-label">是否调用 LLM</div><div class="trace-val">${s.llmCalled}</div></div>
+            <div class="trace-cell"><div class="trace-label">拒答层级</div><div class="trace-val">${s.refusalLayer}</div></div>
+            <div class="trace-cell"><div class="trace-label">最高检索分</div><div class="trace-val">${s.topScore.toFixed(2)}</div></div>
+            <div class="trace-cell"><div class="trace-label">第③层守卫</div><div class="trace-val">${s.refusalLayer === 'layer3_citation_guard' ? 'INTERCEPTED' : 'PASS'}</div></div>
+          </div>`;
+
+      return `
+        <div class="panel">
+          <div class="panel-head">
+            <div class="tabs">
+              <button class="tab-btn ${state.rightTab==='evidence'?'active':''}" onclick="state.rightTab='evidence';render()">证据溯源 (${s.chunks.length})</button>
+              <button class="tab-btn ${state.rightTab==='trace'?'active':''}" onclick="state.rightTab='trace';render()">调试 Trace</button>
+            </div>
+            <span class="mono" style="font-size:11px;color:var(--text-muted)">阈值 0.35</span>
+          </div>
+          <div class="panel-body">${content}</div>
+        </div>`;
+    }
+
+    function render() {
+      const s = getScenario();
+      const vIdx = Math.max(0, VARIANTS.findIndex(v => v.key === state.variant));
+      const vObj = VARIANTS[vIdx];
+
+      let mainHtml = '';
+      if (state.variant === 'A') {
+        mainHtml = `
+          <div class="layout-a">
+            <div class="panel">
+              <div class="panel-head"><span>客服知识库问答</span><span class="mono" style="font-size:11px;color:var(--text-muted)">Cmd+K 快捷唤起</span></div>
+              <div class="panel-body">
+                <div class="query-box">
+                  <input class="query-input" value="${s.query}" aria-label="提问输入框" />
+                  <button class="btn btn-primary" onclick="showToast('原型模式：切换上方预置场景查看效果')">提问</button>
+                </div>
+                ${renderAnswerCard(s)}
+              </div>
+            </div>
+            ${renderRightPanel(s)}
+          </div>`;
+      } else if (state.variant === 'B') {
+        mainHtml = `
+          <div class="ticket-bg">
+            <div class="ticket-mock">
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">工单 #CS-20261226-0841 · 客户：林女士 · 订单状态：待发货</div>
+              <div style="font-weight:600;margin-bottom:8px">客户消息：“我刚刚下单提示 PAY-302 失败，是不是钱被扣了？”</div>
+              <div style="height:120px;background:var(--bg);border:1px dashed var(--border);border-radius:6px;padding:12px;font-size:12px;color:var(--text-muted)">（背景：客服现有工单系统界面）</div>
+            </div>
+            <div class="cmdk-float">
+              <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px">
+                <span class="badge">Cmd+K</span>
+                <input class="query-input" style="border:none;padding:4px" value="${s.query}" />
+              </div>
+              <div style="padding:16px">
+                ${renderAnswerCard(s)}
+                <div style="margin-top:12px;font-size:12px;color:var(--text-muted)">
+                  ${s.chunks.length ? '引用片段：' + s.chunks.map(c => `<span class="mono">[${c.idx}] ${c.chunkId}</span>`).join(' · ') : '无召回片段'}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        mainHtml = `
+          <div class="layout-c">
+            <div class="panel">
+              <div class="panel-head"><span>生效文档库</span><span class="badge">8 篇</span></div>
+              <div class="doc-list-item"><strong>七天无理由退货规则</strong><br/><span class="mono" style="color:var(--text-muted)">v2.1 · 生效中</span></div>
+              <div class="doc-list-item" style="opacity:.55">七天无理由退货规则<br/><span class="mono">v1.0 · 已替代</span></div>
+              <div class="doc-list-item"><strong>支付异常错误码手册</strong><br/><span class="mono" style="color:var(--text-muted)">v1.4 · 生效中</span></div>
+              <div class="doc-list-item"><strong>退换货运费承担规范</strong><br/><span class="mono" style="color:var(--text-muted)">v1.2 · 生效中</span></div>
+              <div class="doc-list-item"><strong>发票开具与红冲指引</strong><br/><span class="mono" style="color:var(--text-muted)">v1.0 · 生效中</span></div>
+              <div class="doc-list-item" style="background:var(--warn-soft)"><strong>知识缺口工单</strong> · ${Object.keys(state.gapReported).length} 待处理</div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span>问答区</span><span class="mono" style="font-size:11px;color:var(--text-muted)">AI_PROVIDER=mock</span></div>
+              <div class="panel-body">
+                <div class="query-box">
+                  <input class="query-input" value="${s.query}" />
+                  <button class="btn btn-primary">提问</button>
+                </div>
+                ${renderAnswerCard(s)}
+              </div>
+            </div>
+            ${renderRightPanel(s)}
+          </div>`;
+      }
+
+      document.getElementById('root').innerHTML = `
+        <header class="topbar">
+          <div class="brand">
+            <span>客服知识库问答工具</span>
+            <span class="badge">UI 原型 · Gate 1</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--text-muted)">
+            <span class="mono">port: 3004</span>
+            <button class="btn" onclick="setVariant('B')">预览 Cmd+K</button>
+          </div>
+        </header>
+        <div class="scenario-bar">
+          <span style="font-size:12px;color:var(--text-muted);font-weight:600">预置场景：</span>
+          ${SCENARIOS.map(sc => `<button class="scenario-btn ${sc.id===state.scenarioId?'active':''}" onclick="state.scenarioId='${sc.id}';state.activeCite=1;render()">${sc.label}</button>`).join('')}
+        </div>
+        ${mainHtml}
+        <div class="switcher" role="region" aria-label="原型布局切换器">
+          <button aria-label="上一个变体" onclick="setVariant('${VARIANTS[(vIdx - 1 + VARIANTS.length) % VARIANTS.length].key}')">←</button>
+          <span><strong>变体 ${vObj.key}</strong>：${vObj.name}</span>
+          <button aria-label="下一个变体" onclick="setVariant('${VARIANTS[(vIdx + 1) % VARIANTS.length].key}')">→</button>
+        </div>
+        ${state.toast ? `<div class="toast">${state.toast}</div>` : ''}
+      `;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      const idx = Math.max(0, VARIANTS.findIndex(v => v.key === state.variant));
+      if (e.key === 'ArrowRight') setVariant(VARIANTS[(idx + 1) % VARIANTS.length].key);
+      if (e.key === 'ArrowLeft') setVariant(VARIANTS[(idx - 1 + VARIANTS.length) % VARIANTS.length].key);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setVariant(state.variant === 'B' ? 'A' : 'B');
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

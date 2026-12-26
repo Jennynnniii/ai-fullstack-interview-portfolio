@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #006665;
+  --primary-hover: #0a7f7e;
+  --primary-light: #e6f4f3;
+  --bg-page: #f7f7f8;
+  --bg-component: #ffffff;
+  --border: #e5e7eb;
+  --text-title: #111827;
+  --text-body: #374151;
+  --text-muted: #6b7280;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-title);
+  font-size: 14px;
+  line-height: 22px;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.b-spin {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #b3e6e5;
+  border-top-color: #006665;
+  border-radius: 9999px;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}

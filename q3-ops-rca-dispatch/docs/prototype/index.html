@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROTOTYPE · 运维工单智能分派 + RCA（3 布局变体）</title>
+  <style>
+    :root {
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --primary: #2563EB;
+      --primary-soft: #EFF6FF;
+      --p0: #DC2626;
+      --p0-soft: #FEF2F2;
+      --p1: #D97706;
+      --p1-soft: #FFFBEB;
+      --p2: #475569;
+      --p2-soft: #F1F5F9;
+      --ok: #059669;
+      --ok-soft: #ECFDF5;
+      --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; line-height: 1.45; }
+    .app { display: flex; flex-direction: column; height: 100vh; }
+    /* Top Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+    .proto-badge { font-size: 11px; font-weight: 600; color: #7C2D12; background: #FFEDD5; border: 1px solid #FDBA74; padding: 2px 6px; border-radius: 4px; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: #1D4ED8; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--surface-alt); }
+    .seg button {
+      border: none; border-right: 1px solid var(--border); background: transparent;
+      padding: 4px 9px; font-size: 12px; cursor: pointer; color: var(--muted);
+    }
+    .seg button:last-child { border-right: none; }
+    .seg button.active { background: var(--text); color: #fff; font-weight: 500; }
+    .seg button.active.warn { background: var(--p1); color: #fff; }
+    .seg button.active.danger { background: var(--p0); color: #fff; }
+    /* Badges */
+    .sev { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+    .sev-P0 { background: var(--p0-soft); color: var(--p0); border: 1px solid #FECACA; }
+    .sev-P1 { background: var(--p1-soft); color: var(--p1); border: 1px solid #FDE68A; }
+    .sev-P2 { background: var(--p2-soft); color: var(--p2); border: 1px solid #CBD5E1; }
+    .chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+    .chip-ok { background: var(--ok-soft); color: var(--ok); border-color: #A7F3D0; }
+    .chip-warn { background: var(--p1-soft); color: var(--p1); border-color: #FDE68A; }
+    .chip-danger { background: var(--p0-soft); color: var(--p0); border-color: #FECACA; }
+    .log-pill {
+      font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 4px;
+      border: 1px solid #BFDBFE; background: var(--primary-soft); color: var(--primary); cursor: pointer;
+    }
+    .log-pill.active { background: var(--primary); color: #fff; }
+    .log-pill-dropped {
+      font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 4px;
+      border: 1px dashed #F59E0B; background: var(--p1-soft); color: #92400E; text-decoration: line-through;
+    }
+    .mono { font-family: var(--mono); }
+    /* Main Container */
+    .workspace { flex: 1; min-height: 0; overflow: hidden; padding-bottom: 58px; }
+    /* Variant A: 3-column command center */
+    .var-a { display: grid; grid-template-columns: 280px 1fr 420px; height: 100%; }
+    .pane { background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+    .pane:last-child { border-right: none; }
+    .pane-head { padding: 10px 14px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 12px; color: var(--muted); background: var(--surface-alt); display: flex; justify-content: space-between; align-items: center; }
+    .incident-item { padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .incident-item:hover { background: var(--surface-alt); }
+    .incident-item.selected { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary); }
+    .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; background: var(--surface); margin-bottom: 12px; }
+    .card-warn { border-color: #FCD34D; background: #FFFDF5; }
+    .section-body { padding: 14px; }
+    .kv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .kv-label { font-size: 11px; color: var(--subtle); }
+    .kv-val { font-weight: 600; margin-top: 2px; }
+    /* Log lines */
+    .log-row {
+      display: grid; grid-template-columns: 110px 52px 1fr; gap: 8px;
+      padding: 6px 10px; border-bottom: 1px solid #F1F5F9; font-family: var(--mono); font-size: 11.5px;
+    }
+    .log-row.highlight { background: #DBEAFE; box-shadow: inset 3px 0 0 var(--primary); }
+    .lvl-ERROR { color: var(--p0); font-weight: 700; }
+    .lvl-WARN { color: var(--p1); font-weight: 700; }
+    .lvl-INFO { color: var(--subtle); }
+    /* Variant B: Split evidence-first */
+    .var-b { display: grid; grid-template-columns: 44% 56%; height: 100%; }
+    .timeline-bar { display: flex; gap: 6px; padding: 10px 14px; background: var(--surface-alt); border-bottom: 1px solid var(--border); align-items: center; flex-wrap: wrap; }
+    /* Variant C: Dense table + drawer */
+    .var-c { display: flex; flex-direction: column; height: 100%; }
+    .table-wrap { flex: 1; overflow: auto; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 12px; }
+    th { background: var(--surface-alt); color: var(--muted); font-weight: 600; position: sticky; top: 0; }
+    tr.selected { background: var(--primary-soft); }
+    .drawer { height: 46%; border-top: 2px solid var(--text); background: var(--surface); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+    .drawer > div { overflow-y: auto; padding: 12px 14px; border-right: 1px solid var(--border); }
+    /* Switcher */
+    .switcher {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 10px;
+      background: #0F172A; color: #fff; padding: 6px 12px; border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25); z-index: 99; font-size: 12px;
+    }
+    .switcher button {
+      background: rgba(255,255,255,0.14); border: none; color: #fff; width: 24px; height: 24px;
+      border-radius: 999px; cursor: pointer; font-weight: 700;
+    }
+    .switcher button:hover { background: rgba(255,255,255,0.28); }
+    .muted { color: var(--muted); }
+    .subtle { color: var(--subtle); font-size: 11.5px; }
+    .flex { display: flex; align-items: center; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="proto-badge">PROTOTYPE · 可丢弃原型</span>
+      <span>Ops RCA Dispatch 指挥台</span>
+      <span class="chip chip-ok" id="metric-p95">Fast Path P95: 14ms</span>
+      <span class="chip">零 LLM 快通道</span>
+    </div>
+    <div class="controls">
+      <span class="subtle">故障注入:</span>
+      <div class="seg" id="fault-seg">
+        <button data-fault="normal" class="active">AI 正常</button>
+        <button data-fault="slow_10s">AI 慢 10s</button>
+        <button data-fault="down">AI 宕机</button>
+      </div>
+      <span class="subtle">预置场景:</span>
+      <button class="btn" data-select="inc-1">P0 支付库耗尽</button>
+      <button class="btn" data-select="inc-2">P1 订单 Redis</button>
+      <button class="btn" data-select="inc-3">P2 证据不足</button>
+      <button class="btn btn-primary" id="btn-sim-p0">触发 P0（测快通道）</button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace"></main>
+</div>
+
+<div class="switcher">
+  <button id="prev-var" title="上一个变体 (←)">←</button>
+  <span id="var-label">A（经典三栏指挥台）</span>
+  <button id="next-var" title="下一个变体 (→)">→</button>
+</div>
+
+<script>
+const VARIANTS = [
+  { key: 'A', label: 'A（经典三栏指挥台）' },
+  { key: 'B', label: 'B（双栏分屏 · 证据优先）' },
+  { key: 'C', label: 'C（高密度列表 + 底部抽屉）' },
+];
+
+const DATA = [
+  {
+    id: 'inc-1', severity: 'P0', service: 'payment-service', env: 'prod',
+    title: '支付核心库连接池耗尽，checkout 5xx 飙升',
+    team: 'payments-team', oncall: '林知远', dispatchMs: 12, alertCount: 14,
+    status: 'open', rcaStatus: 'completed', droppedIds: ['log-fake-999'],
+    hypotheses: [
+      {
+        title: '账务对账慢 SQL 占满主库连接池',
+        confidence: 'high', evidenceStatus: 'partial_dropped',
+        verified: ['log-pay-1042', 'log-pay-1045'],
+        dropped: ['log-fake-999'],
+        summary: '连接池在 21:03:11 达到 100/100 上限，同期慢 SQL 查询耗时 18.4s 阻塞事务释放。',
+        reasoning: 'ERROR 锚点显示 HikariPool 获取连接超时，紧邻上下文记录了全表扫描慢 SQL。幻觉引用 log-fake-999 已被校验器剔除。'
+      }
+    ],
+    logs: [
+      { id: 'log-pay-1040', svc: 'payment-service', lvl: 'INFO', ts: '21:03:08', msg: 'HikariPool-1 stats: active=89, idle=11, waiting=4' },
+      { id: 'log-pay-1042', svc: 'payment-db', lvl: 'WARN', ts: '21:03:10', msg: 'slow_query duration=18420ms sql="SELECT * FROM settlements WHERE status=\'pending\'"' },
+      { id: 'log-pay-1045', svc: 'payment-service', lvl: 'ERROR', ts: '21:03:11', msg: 'SQLTransientConnectionException: Connection is not available, pool exhausted (100/100)' },
+      { id: 'log-pay-1048', svc: 'payment-service', lvl: 'ERROR', ts: '21:03:12', msg: 'POST /checkout failed with 503 downstream db timeout' },
+    ]
+  },
+  {
+    id: 'inc-2', severity: 'P1', service: 'order-service', env: 'prod',
+    title: '订单详情 P99 延迟突破 2s（疑似 Redis 击穿）',
+    team: 'commerce-team', oncall: '周明', dispatchMs: 9, alertCount: 6,
+    status: 'acknowledged', rcaStatus: 'completed', droppedIds: [],
+    hypotheses: [
+      {
+        title: '热点 SKU 缓存过期引发回源放大',
+        confidence: 'medium', evidenceStatus: 'verified',
+        verified: ['log-ord-2201', 'log-rds-8812'],
+        dropped: [],
+        summary: 'order-service 缓存未命中率骤升，同时 1 跳依赖 redis-cluster 出现大量热点 key 过期与回源打满。',
+        reasoning: '跨服务日志在 15 秒时间窗内强相关，均来自降噪白名单窗口。'
+      }
+    ],
+    logs: [
+      { id: 'log-rds-8812', svc: 'redis-cluster', lvl: 'WARN', ts: '20:41:02', msg: 'key_expired sku:hot:88291 qps_burst=4200' },
+      { id: 'log-ord-2201', svc: 'order-service', lvl: 'ERROR', ts: '20:41:05', msg: 'cache miss storm on sku:hot:88291, fallback to order-db pool=92%' },
+      { id: 'log-ord-2204', svc: 'order-service', lvl: 'INFO', ts: '20:41:09', msg: 'request latency p99=2310ms' },
+    ]
+  },
+  {
+    id: 'inc-3', severity: 'P2', service: 'notify-gateway', env: 'staging',
+    title: '短信回执延迟轻微升高',
+    team: 'platform-oncall', oncall: '陈雨', dispatchMs: 7, alertCount: 2,
+    status: 'open', rcaStatus: 'degraded', droppedIds: ['log-ghost-01'],
+    hypotheses: [
+      {
+        title: '证据不足，需人工排查',
+        confidence: 'low', evidenceStatus: 'insufficient_evidence',
+        verified: [],
+        dropped: ['log-ghost-01'],
+        summary: '本次降噪日志窗口内无足够 ERROR/WARN 锚点，且原始假设引用了无效 log_id（log-ghost-01），系统已强制降级。',
+        reasoning: '遵循硬约束 1：绝不输出无有效日志支撑的高置信结论。'
+      }
+    ],
+    logs: [
+      { id: 'log-ntf-0091', svc: 'notify-gateway', lvl: 'INFO', ts: '19:15:01', msg: 'batch receipt poll completed, lag=1.4s' },
+      { id: 'log-ntf-0092', svc: 'notify-gateway', lvl: 'INFO', ts: '19:15:20', msg: 'healthcheck ok' },
+    ]
+  }
+];
+
+let state = {
+  variant: new URLSearchParams(location.search).get('variant') || 'A',
+  selectedId: 'inc-1',
+  highlightLogId: 'log-pay-1045',
+  fault: 'normal',
+};
+if (!VARIANTS.some(v => v.key === state.variant)) state.variant = 'A';
+
+function currentIncident() { return DATA.find(x => x.id === state.selectedId) || DATA[0]; }
+
+function setVariant(key) {
+  state.variant = key;
+  const u = new URL(location.href);
+  u.searchParams.set('variant', key);
+  history.replaceState({}, '', u);
+  render();
+}
+
+function renderRcaCard(inc) {
+  const statusChip = inc.rcaStatus === 'completed'
+    ? '<span class="chip chip-ok">RCA 已完成（证据已校验）</span>'
+    : '<span class="chip chip-warn">已降级：证据不足</span>';
+  const faultNote = state.fault !== 'normal'
+    ? `<div class="card card-warn mt-2"><strong>故障模式生效：${state.fault === 'slow_10s' ? 'AI 慢 10s' : 'AI 宕机'}</strong> — Fast Path 仍耗时 <span class="mono">${inc.dispatchMs}ms</span> 未受影响，仅 Slow Path 异步等待/降级。</div>`
+    : '';
+  return `
+    <div class="card">
+      <div class="between">
+        <strong>Fast Path 分派结果（同步 · 零 LLM）</strong>
+        <span class="chip chip-ok">耗时 ${inc.dispatchMs}ms</span>
+      </div>
+      <div class="kv-grid mt-2">
+        <div><div class="kv-label">级别</div><div class="kv-val"><span class="sev sev-${inc.severity}">${inc.severity}</span></div></div>
+        <div><div class="kv-label">归属团队</div><div class="kv-val">${inc.team}</div></div>
+        <div><div class="kv-label">值班工程师</div><div class="kv-val">${inc.oncall}</div></div>
+        <div><div class="kv-label">风暴合并数</div><div class="kv-val">${inc.alertCount} 条</div></div>
+      </div>
+    </div>
+    ${faultNote}
+    <div class="card ${inc.rcaStatus === 'degraded' ? 'card-warn' : ''}">
+      <div class="between">
+        <strong>Slow Path 根因假设（异步 SSE）</strong>
+        ${statusChip}
+      </div>
+      ${inc.hypotheses.map(h => `
+        <div class="mt-3" style="border-top:1px solid var(--border); padding-top:10px;">
+          <div class="between">
+            <strong>${h.title}</strong>
+            <span class="chip ${h.confidence === 'high' ? 'chip-danger' : h.confidence === 'medium' ? 'chip-warn' : ''}">置信度: ${h.confidence}</span>
+          </div>
+          <p style="margin:6px 0;" class="muted">${h.summary}</p>
+          <div class="subtle">${h.reasoning}</div>
+          <div class="flex mt-2" style="flex-wrap:wrap;">
+            <span class="subtle">有效证据:</span>
+            ${h.verified.length ? h.verified.map(id => `<button class="log-pill ${state.highlightLogId===id?'active':''}" data-log="${id}">${id}</button>`).join('') : '<span class="subtle">（无）</span>'}
+            ${h.dropped.length ? `<span class="subtle" style="margin-left:8px;">已剔除无效引用:</span>` + h.dropped.map(id => `<span class="log-pill-dropped" title="不在本次降噪日志窗口白名单内">${id}</span>`).join('') : ''}
+          </div>
+          <div class="between mt-2">
+            <div class="flex">
+              <button class="btn" onclick="alert('已记录反馈：有用（原型占位）')">👍 有用</button>
+              <button class="btn" onclick="alert('已记录反馈：无用（原型占位）')">👎 无用</button>
+            </div>
+            <div class="flex">
+              <button class="btn" onclick="alert('已弹出转派团队选择器（原型占位）')">转派团队</button>
+              <button class="btn" onclick="alert('已触发手动重跑 RCA（原型占位）')">重跑 RCA</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderLogs(inc) {
+  return `
+    <div class="pane-head">
+      <span>降噪日志窗口（log_id 白名单 · ${inc.logs.length} 行）</span>
+      <span class="subtle">锚点 ±3 行上下文</span>
+    </div>
+    <div>
+      ${inc.logs.map(l => `
+        <div class="log-row ${state.highlightLogId===l.id?'highlight':''}" data-log-row="${l.id}">
+          <span class="muted">${l.id}</span>
+          <span class="lvl-${l.lvl}">${l.lvl}</span>
+          <div><span class="subtle">[${l.ts} ${l.svc}]</span> ${l.msg}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderListItems() {
+  return DATA.map(inc => `
+    <div class="incident-item ${inc.id===state.selectedId?'selected':''}" data-select="${inc.id}">
+      <div class="between">
+        <span class="sev sev-${inc.severity}">${inc.severity}</span>
+        <span class="mono subtle">dispatch ${inc.dispatchMs}ms</span>
+      </div>
+      <div style="font-weight:600; margin-top:4px;">${inc.title}</div>
+      <div class="between subtle mt-2">
+        <span>${inc.service} · 合并 ${inc.alertCount}</span>
+        <span>${inc.droppedIds.length ? '剔除 ' + inc.droppedIds.length + ' 无效' : inc.rcaStatus}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function render() {
+  const inc = currentIncident();
+  const ws = document.getElementById('workspace');
+  if (state.variant === 'A') {
+    ws.innerHTML = `
+      <div class="var-a">
+        <div class="pane">
+          <div class="pane-head"><span>工单队列（${DATA.length}）</span><span class="subtle">5m 指纹合并</span></div>
+          ${renderListItems()}
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>${inc.id} · ${inc.title}</span><span class="subtle">${inc.service}</span></div>
+          <div class="section-body">${renderRcaCard(inc)}</div>
+        </div>
+        <div class="pane">${renderLogs(inc)}</div>
+      </div>
+    `;
+  } else if (state.variant === 'B') {
+    ws.innerHTML = `
+      <div class="var-b">
+        <div class="pane">
+          <div class="timeline-bar">
+            <span class="chip chip-ok">① Fast Path ${inc.dispatchMs}ms</span>
+            <span>→</span>
+            <span class="chip">② 降噪 ${inc.logs.length} 行</span>
+            <span>→</span>
+            <span class="chip ${state.fault==='down'?'chip-danger':'chip-ok'}">③ LLM (${state.fault})</span>
+            <span>→</span>
+            <span class="chip ${inc.droppedIds.length?'chip-warn':'chip-ok'}">④ 校验剔除 ${inc.droppedIds.length}</span>
+          </div>
+          <div class="section-body">
+            <div class="flex" style="margin-bottom:10px; flex-wrap:wrap;">
+              ${DATA.map(x => `<button class="btn ${x.id===inc.id?'btn-primary':''}" data-select="${x.id}">${x.severity} ${x.service}</button>`).join('')}
+            </div>
+            ${renderRcaCard(inc)}
+          </div>
+        </div>
+        <div class="pane">${renderLogs(inc)}</div>
+      </div>
+    `;
+  } else {
+    ws.innerHTML = `
+      <div class="var-c">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>级别</th><th>标题</th><th>服务</th><th>团队 / 值班</th><th>Fast Path 耗时</th><th>合并告警</th><th>RCA 状态</th><th>守卫剔除</th></tr>
+            </thead>
+            <tbody>
+              ${DATA.map(x => `
+                <tr class="${x.id===inc.id?'selected':''}" data-select="${x.id}" style="cursor:pointer;">
+                  <td class="mono">${x.id}</td>
+                  <td><span class="sev sev-${x.severity}">${x.severity}</span></td>
+                  <td><strong>${x.title}</strong></td>
+                  <td class="mono">${x.service}</td>
+                  <td>${x.team} / ${x.oncall}</td>
+                  <td class="mono" style="color:var(--ok); font-weight:600;">${x.dispatchMs}ms</td>
+                  <td>${x.alertCount}</td>
+                  <td>${x.rcaStatus}</td>
+                  <td>${x.droppedIds.length ? '<span class="chip chip-warn">剔除 '+x.droppedIds.length+'</span>' : '0'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="drawer">
+          <div>${renderRcaCard(inc)}</div>
+          <div style="padding:0;">${renderLogs(inc)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('var-label').textContent = VARIANTS.find(v => v.key === state.variant).label;
+  document.querySelectorAll('[data-select]').forEach(el => {
+    el.onclick = () => {
+      state.selectedId = el.getAttribute('data-select');
+      const cur = currentIncident();
+      state.highlightLogId = cur.hypotheses[0]?.verified[0] || cur.logs[0]?.id || null;
+      render();
+    };
+  });
+  document.querySelectorAll('[data-log]').forEach(el => {
+    el.onclick = () => {
+      state.highlightLogId = el.getAttribute('data-log');
+      render();
+    };
+  });
+  document.querySelectorAll('[data-fault]').forEach(el => {
+    el.className = el.getAttribute('data-fault') === state.fault
+      ? 'active ' + (state.fault === 'slow_10s' ? 'warn' : state.fault === 'down' ? 'danger' : '')
+      : '';
+    el.onclick = () => {
+      state.fault = el.getAttribute('data-fault');
+      render();
+    };
+  });
+}
+
+document.getElementById('prev-var').onclick = () => {
+  const idx = VARIANTS.findIndex(v => v.key === state.variant);
+  setVariant(VARIANTS[(idx - 1 + VARIANTS.length) % VARIANTS.length].key);
+};
+document.getElementById('next-var').onclick = () => {
+  const idx = VARIANTS.findIndex(v => v.key === state.variant);
+  setVariant(VARIANTS[(idx + 1) % VARIANTS.length].key);
+};
+document.getElementById('btn-sim-p0').onclick = () => {
+  const ms = Math.floor(Math.random() * 11) + 6;
+  document.getElementById('metric-p95').textContent = `最新 P0 分派: ${ms}ms（AI=${state.fault}）`;
+  state.selectedId = 'inc-1';
+  render();
+};
+window.addEventListener('keydown', (e) => {
+  if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+  if (e.key === 'ArrowLeft') document.getElementById('prev-var').click();
+  if (e.key === 'ArrowRight') document.getElementById('next-var').click();
+});
+
+render();
+</script>
+</body>
+</html>

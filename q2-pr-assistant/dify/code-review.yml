@@ -1,0 +1,68 @@
+app:
+  description: Advisory AI 代码审查分块工作流（仅输出 JSON 建议，回到 app 后经 Zod 守卫与超时 fail-open）
+  icon: "🔍"
+  icon_background: "#FFF8C5"
+  mode: workflow
+  name: q2-code-review
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+  graph:
+    edges:
+      - source: start
+        sourceHandle: source
+        target: llm
+        targetHandle: target
+        type: custom
+      - source: llm
+        sourceHandle: source
+        target: end
+        targetHandle: target
+        type: custom
+    nodes:
+      - data:
+          title: 开始
+          type: start
+          variables:
+            - label: pr_title
+              max_length: 256
+              required: true
+              type: text-input
+              variable: pr_title
+            - label: diff_chunk
+              required: true
+              type: paragraph
+              variable: diff_chunk
+        id: start
+        type: custom
+      - data:
+          model:
+            completion_params:
+              temperature: 0.1
+            mode: chat
+            name: gpt-4o-mini
+            provider: openai
+          prompt_template:
+            - role: system
+              text: "你是 Advisory 代码审查助手。严格输出 JSON：{comments:[{file,line,severity,category,title,body,suggestion?}]}。不替安全门禁做阻断判决。"
+            - role: user
+              text: "PR 标题：{{#start.pr_title#}}\n待审查分块：\n{{#start.diff_chunk#}}"
+          title: LLM 审查 Diff 分块
+          type: llm
+        id: llm
+        type: custom
+      - data:
+          outputs:
+            - value_selector:
+                - llm
+                - text
+              variable: result
+          title: 输出
+          type: end
+        id: end
+        type: custom

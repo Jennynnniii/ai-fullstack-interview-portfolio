@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-26T08:16:46.883Z",
+  "provider": "mock",
+  "dev": {
+    "unretrievedCitationCount": 0,
+    "noCitationAnswerCount": 0,
+    "nonSubstringQuoteCount": 0,
+    "recallAt5": 1,
+    "mrr": 1,
+    "refusalRecall": 1,
+    "falseRefusalRate": 0,
+    "faithfulness": 1,
+    "p95LatencyMs": 2,
+    "expiredVersionLeaks": 0
+  },
+  "holdout": {
+    "unretrievedCitationCount": 0,
+    "noCitationAnswerCount": 0,
+    "nonSubstringQuoteCount": 0,
+    "recallAt5": 1,
+    "mrr": 1,
+    "refusalRecall": 1,
+    "falseRefusalRate": 0.5,
+    "faithfulness": 0.5,
+    "p95LatencyMs": 1,
+    "expiredVersionLeaks": 0
+  }
+}

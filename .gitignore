@@ -1,0 +1,7 @@
+node_modules/
+.next/
+.env.local
+app/.env.local
+app/data/runtime/
+app/test-results/
+.DS_Store

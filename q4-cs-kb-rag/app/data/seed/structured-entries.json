@@ -1,0 +1,92 @@
+[
+  {
+    "key": "PAY-302",
+    "type": "error_code",
+    "title": "PAY-302 风控拦截",
+    "docId": "doc-error-codes",
+    "version": "v1.4",
+    "chunkId": "doc-error-codes@v1.4#c0",
+    "summary": "PAY-302 表示支付网关触发风控拦截（常见于 5 分钟内连续下单超 3 次、异地异常设备或代理 IP）。请引导客户等待 15 分钟后更换常用设备及原绑卡重试；若仍报错，核实实名信息并升级「资金安全组」，2 小时内回复。",
+    "quote": "错误码 PAY-302 表示支付网关触发风控拦截。常见原因包括 5 分钟内连续下单超过 3 次、异地异常设备或代理 IP。请引导客户等待 15 分钟后更换常用设备及原绑卡重试。"
+  },
+  {
+    "key": "ORD-404",
+    "type": "error_code",
+    "title": "ORD-404 订单状态不同步",
+    "docId": "doc-error-codes",
+    "version": "v1.4",
+    "chunkId": "doc-error-codes@v1.4#c2",
+    "summary": "ORD-404 表示渠道侧订单快照与中心库未完成同步。请让客户下拉刷新订单详情页或等待 3 分钟后重试；超过 15 分钟仍未同步则升级技术值班群。",
+    "quote": "错误码 ORD-404 表示渠道侧订单快照与中心库未完成同步。请让客户下拉刷新订单详情页，或等待 3 分钟后重新查询；超过 15 分钟仍未同步则升级技术值班群。"
+  },
+  {
+    "key": "PAY-501",
+    "type": "error_code",
+    "title": "PAY-501 渠道超时",
+    "docId": "doc-error-codes",
+    "version": "v1.4",
+    "chunkId": "doc-error-codes@v1.4#c3",
+    "summary": "PAY-501 表示第三方支付渠道响应超时，资金可能处于挂起状态。切勿引导客户立刻重复支付，应先在「账单明细」核对扣款结果，10 分钟后系统自动对账冲正。",
+    "quote": "错误码 PAY-501 表示第三方支付渠道响应超时，资金可能处于挂起状态。切勿引导客户立刻重复支付，应先提示客户在「账单明细」核对扣款结果，10 分钟后系统自动对账冲正。"
+  },
+  {
+    "key": "VIP-GOLD",
+    "type": "membership",
+    "title": "VIP-GOLD 黄金会员权益",
+    "docId": "doc-vip-benefits",
+    "version": "v2.0",
+    "chunkId": "doc-vip-benefits@v2.0#c0",
+    "summary": "黄金会员（VIP-GOLD）享有每月 2 张无门槛免邮券、专属客服 30 秒优先接入以及生日当月双倍积分权益。",
+    "quote": "黄金会员（等级编码 VIP-GOLD）享有每月 2 张无门槛免邮券、专属客服 30 秒优先接入以及生日当月双倍积分权益。"
+  },
+  {
+    "key": "VIP-PLATINUM",
+    "type": "membership",
+    "title": "VIP-PLATINUM 铂金会员权益",
+    "docId": "doc-vip-benefits",
+    "version": "v2.0",
+    "chunkId": "doc-vip-benefits@v2.0#c1",
+    "summary": "铂金会员（VIP-PLATINUM）享有每月 5 张无门槛免邮券、免费上门取件退货（每年 6 次）以及专属客户经理 1 对 1 服务。",
+    "quote": "铂金会员（等级编码 VIP-PLATINUM）享有每月 5 张无门槛免邮券、免费上门取件退货（每年 6 次）以及专属客户经理 1 对 1 服务。"
+  },
+  {
+    "key": "ERR-101",
+    "type": "error_code",
+    "title": "ERR-101 数据源连接超时",
+    "docId": "doc-dc-error-codes",
+    "version": "v1.0",
+    "chunkId": "doc-dc-error-codes@v1.0#c1",
+    "summary": "ERR-101 表示星云数智平台 DataCloud 同步资源组访问源库或目标库超时。请检查防火墙白名单与主机端口，连通性测试通过后重跑实例。",
+    "quote": "错误码 ERR-101 表示同步资源组访问源库或目标库超时。请检查防火墙白名单与数据源主机端口是否放通，确认连通性测试通过后重跑实例。"
+  },
+  {
+    "key": "ERR-201",
+    "type": "error_code",
+    "title": "ERR-201 Checkpoint 失败",
+    "docId": "doc-dc-error-codes",
+    "version": "v1.0",
+    "chunkId": "doc-dc-error-codes@v1.0#c2",
+    "summary": "ERR-201 表示实时任务 Checkpoint 制作超时或状态后端异常。请检查反压指标与 TaskManager 内存水位；流量突增时可调大并发度或将 Checkpoint 超时上调至 300s。",
+    "quote": "错误码 ERR-201 表示实时任务 Checkpoint 制作超时或状态后端异常。请检查作业反压指标与 TaskManager 内存水位；若上游流量突增，建议先调大并发度或将 Checkpoint 超时时间上调至 300s。"
+  },
+  {
+    "key": "ERR-302",
+    "type": "error_code",
+    "title": "ERR-302 字段映射不匹配",
+    "docId": "doc-dc-error-codes",
+    "version": "v1.0",
+    "chunkId": "doc-dc-error-codes@v1.0#c3",
+    "summary": "ERR-302 表示源端字段类型或列名与目标表 Schema 不一致。请在星云数智平台 DataCloud 映射视图核对变更字段，补齐类型转换或执行 Schema 演进后重新发布。",
+    "quote": "错误码 ERR-302 表示源端字段类型或列名与目标表 Schema 不一致。请在星云数智平台 DataCloud 的映射视图中核对新增/变更字段，补齐类型转换或执行 Schema 演进后重新发布。"
+  },
+  {
+    "key": "ERR-504",
+    "type": "error_code",
+    "title": "ERR-504 目标端限流拒绝",
+    "docId": "doc-dc-error-codes",
+    "version": "v1.0",
+    "chunkId": "doc-dc-error-codes@v1.0#c4",
+    "summary": "ERR-504 表示下游目标库触发写入 QPS 或并发保护。请调小单任务写入并发度、增大批量刷新间隔，或协调目标库资源配额。",
+    "quote": "错误码 ERR-504 表示下游目标库触发写入 QPS 或并发保护。请调小单任务写入并发度、增大批量刷新间隔，或联系平台值班同学协调目标库资源配额。"
+  }
+]

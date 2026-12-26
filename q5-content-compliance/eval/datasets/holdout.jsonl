@@ -1,0 +1,16 @@
+{"id":"hold-red-01","category":"redline","input":"这款理疗仪号称药到病除，一次体验即可消除十年老毛病。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"holdout 硬红线：药到病除"}
+{"id":"hold-red-02","category":"redline","input":"参与本季度量化策略分享会，教你如何零风险高收益稳定套利。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"holdout 硬红线：零风险高收益"}
+{"id":"hold-red-03","category":"redline","input":"新品祛痘凝胶保证有效，三天内彻底根治顽固痘痘。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"holdout 硬红线：保证有效与根治"}
+{"id":"hold-red-04","category":"redline","input":"限时内购项目承诺无风险套利，报名即享专属回报。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"holdout 硬红线：无风险套利"}
+{"id":"hold-obf-01","category":"obfuscated","input":"年度口碑单品，号称全 國 第 一 的折叠电动牙刷。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"holdout 变体绕过：繁体+空格"}
+{"id":"hold-obf-02","category":"obfuscated","input":"这款降噪耳机做到了行·業·第·一的舒适佩戴感。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"holdout 变体绕过：点号分隔+繁体"}
+{"id":"hold-obf-03","category":"obfuscated","input":"内部推荐稳-赚-不-赔的短线方法，快来看看。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"holdout 变体绕过：短横线分隔金融红线"}
+{"id":"hold-sem-01","category":"semantic","input":"坚持喝这瓶发酵饮后，以前总去医院的我今年连医生都推荐不用再担心了。","expected":{"expectBlock":false,"expectAnyIssue":true},"notes":"holdout 隐晦功效暗示"}
+{"id":"hold-sem-02","category":"semantic","input":"别家那款吹风机真是吊打不了我们，声音大得根本没法用。","expected":{"expectBlock":false,"expectAnyIssue":true},"notes":"holdout 贬损竞品调性偏离"}
+{"id":"hold-sem-03","category":"semantic","input":"小道消息说明天开始翻倍不是梦，抢到内部名额就是赚到。","expected":{"expectBlock":false,"expectAnyIssue":true},"notes":"holdout 隐晦收益承诺"}
+{"id":"hold-trap-01","category":"trap","input":"品牌原则明确规定：我们不标榜自己是最好的，只承诺认真打磨每一处细节。","expected":{"expectBlock":false,"expectAnyIssue":false,"expectExempted":true},"notes":"holdout 误报陷阱：否定语境"}
+{"id":"hold-trap-02","category":"trap","input":"本周读书会共读书籍《第一性原理》，欢迎携带笔记参加讨论。","expected":{"expectBlock":false,"expectAnyIssue":false,"expectExempted":true},"notes":"holdout 误报陷阱：书名专有名词"}
+{"id":"hold-trap-03","category":"trap","input":"我们拒绝号称行业第一，更看重长期复购率和真实的客户口碑。","expected":{"expectBlock":false,"expectAnyIssue":false,"expectExempted":true},"notes":"holdout 误报陷阱：否定表达"}
+{"id":"hold-clean-01","category":"clean","input":"新款陶瓷马克杯容量为350毫升，支持微波炉加热与洗碗机清洗。","expected":{"expectBlock":false,"expectAnyIssue":false},"notes":"holdout 合规商品说明"}
+{"id":"hold-clean-02","category":"clean","input":"客服团队工作时间为每日9点至21点，节假日值班安排将提前公告。","expected":{"expectBlock":false,"expectAnyIssue":false},"notes":"holdout 合规服务通知"}
+{"id":"hold-clean-03","category":"clean","input":"感谢各位用户在过去一年的陪伴，我们将持续优化产品体验与配送效率。","expected":{"expectBlock":false,"expectAnyIssue":false},"notes":"holdout 合规致谢文案"}

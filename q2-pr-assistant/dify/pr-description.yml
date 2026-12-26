@@ -1,0 +1,68 @@
+app:
+  description: 生成结构化 PR 描述（JSON 输出，回到 app 后由 PrDescriptionSchema 二次校验并支持 fail-open）
+  icon: "📝"
+  icon_background: "#E8F3FF"
+  mode: workflow
+  name: q2-pr-description
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+  graph:
+    edges:
+      - source: start
+        sourceHandle: source
+        target: llm
+        targetHandle: target
+        type: custom
+      - source: llm
+        sourceHandle: source
+        target: end
+        targetHandle: target
+        type: custom
+    nodes:
+      - data:
+          title: 开始
+          type: start
+          variables:
+            - label: pr_title
+              max_length: 256
+              required: true
+              type: text-input
+              variable: pr_title
+            - label: file_summary
+              required: true
+              type: paragraph
+              variable: file_summary
+        id: start
+        type: custom
+      - data:
+          model:
+            completion_params:
+              temperature: 0.1
+            mode: chat
+            name: gpt-4o-mini
+            provider: openai
+          prompt_template:
+            - role: system
+              text: "你是资深研发工程师。严格输出 JSON 对象：{summary:string, changes:[{file:string,description:string}], risks:[string], testPlan:[string]}，不要包含 markdown 解释文字。"
+            - role: user
+              text: "PR 标题：{{#start.pr_title#}}\n有效改动文件摘要：\n{{#start.file_summary#}}"
+          title: LLM 生成 PR 描述
+          type: llm
+        id: llm
+        type: custom
+      - data:
+          outputs:
+            - value_selector:
+                - llm
+                - text
+              variable: result
+          title: 输出
+          type: end
+        id: end
+        type: custom

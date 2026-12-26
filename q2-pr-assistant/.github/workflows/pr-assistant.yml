@@ -1,0 +1,50 @@
+name: PR Assistant Dual-Track Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  # Required 检查：确定性安全规则，fail-closed，命中高危即阻断合并
+  security-gate:
+    name: Security Gate (Required)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd app && npm ci
+      - name: Generate PR diff
+        run: git diff origin/${{ github.base_ref }}...HEAD > /tmp/pr.diff
+      - name: Run deterministic Security Gate
+        run: cd app && npx tsx scripts/ci-check.ts --diff=/tmp/pr.diff --title="${{ github.event.pull_request.title }}"
+
+  # Advisory 检查：AI 描述与审查建议，永远不阻断合并（fail-open）
+  ai-review:
+    name: AI Review (Advisory)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      AI_PROVIDER: ${{ vars.AI_PROVIDER || 'mock' }}
+      AI_TIMEOUT_MS: "5000"
+      DIFY_BASE_URL: ${{ vars.DIFY_BASE_URL }}
+      DIFY_API_KEY_PR_DESC: ${{ secrets.DIFY_API_KEY_PR_DESC }}
+      DIFY_API_KEY_AI_REVIEW: ${{ secrets.DIFY_API_KEY_AI_REVIEW }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd app && npm ci
+      - name: Generate PR diff
+        run: git diff origin/${{ github.base_ref }}...HEAD > /tmp/pr.diff
+      - name: Run advisory AI review
+        run: cd app && npx tsx scripts/ci-check.ts --diff=/tmp/pr.diff --title="${{ github.event.pull_request.title }}" --advisory-only

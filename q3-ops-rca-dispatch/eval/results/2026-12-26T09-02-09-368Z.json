@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-12-26T09:02:09.369Z",
+  "provider": "mock",
+  "model": "mock-sre-heuristic-v1",
+  "elapsed_ms": 8,
+  "dev": {
+    "dataset": "dev",
+    "total": 20,
+    "positiveCount": 13,
+    "negativeCount": 7,
+    "invalidLogIdAfterGuard": 0,
+    "ungroundedHighConfidence": 0,
+    "p0NormalP95Ms": 0.08,
+    "p0SlowP95Ms": 0.02,
+    "dispatchAccuracy": 1,
+    "top1HitRate": 1,
+    "top3HitRate": 1,
+    "evidencePrecision": 1,
+    "negativeDegradeRate": 1,
+    "failures": []
+  },
+  "holdout": {
+    "dataset": "holdout",
+    "total": 12,
+    "positiveCount": 7,
+    "negativeCount": 5,
+    "invalidLogIdAfterGuard": 0,
+    "ungroundedHighConfidence": 0,
+    "p0NormalP95Ms": 0.01,
+    "p0SlowP95Ms": 0.01,
+    "dispatchAccuracy": 1,
+    "top1HitRate": 1,
+    "top3HitRate": 1,
+    "evidencePrecision": 1,
+    "negativeDegradeRate": 1,
+    "failures": []
+  }
+}

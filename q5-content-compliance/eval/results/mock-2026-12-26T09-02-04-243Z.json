@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-26T09:02:04.243Z",
+  "provider": "mock",
+  "dev": {
+    "dataset": "dev",
+    "total": 24,
+    "redlineMissedOnline": 0,
+    "redlineMissedOffline": 0,
+    "missingEvidenceCount": 0,
+    "obfuscatedRecall": 1,
+    "cleanBlockFpr": 0,
+    "precision": 1,
+    "recall": 1,
+    "disambiguationAccuracy": 1,
+    "avgLatencyMs": 0.4,
+    "failures": []
+  },
+  "holdout": {
+    "dataset": "holdout",
+    "total": 16,
+    "redlineMissedOnline": 0,
+    "redlineMissedOffline": 0,
+    "missingEvidenceCount": 0,
+    "obfuscatedRecall": 1,
+    "cleanBlockFpr": 0,
+    "precision": 1,
+    "recall": 1,
+    "disambiguationAccuracy": 1,
+    "avgLatencyMs": 0.1,
+    "failures": []
+  }
+}

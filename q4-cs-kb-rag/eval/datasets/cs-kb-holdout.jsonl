@@ -1,0 +1,12 @@
+{"id":"H01","category":"paraphrase","input":"东西有破损要退回来，快递费算谁的？","expected":{"status":"answered","docIds":["doc-shipping-fee"],"mustContainFacts":["平台承担"]},"notes":"holdout：破损退货口语表达"}
+{"id":"H02","category":"exact_rule","input":"开好的电子普票多久会发到邮箱？","expected":{"status":"answered","docIds":["doc-invoice-guide"],"mustContainFacts":["24 小时内"]},"notes":"holdout：电子普票时效"}
+{"id":"H03","category":"exact_rule","input":"订单超过 5 万元刷卡受限怎么付款？","expected":{"status":"answered","docIds":["doc-payment-methods"],"mustContainFacts":["对公转账"]},"notes":"holdout：大额支付限制"}
+{"id":"H04","category":"error_code","input":"用户反馈账号异地登录提示安全保护怎么办？","expected":{"status":"answered","docIds":["doc-account-security"],"mustContainFacts":["短信二次验证"]},"notes":"holdout：异常登录保护"}
+{"id":"H05","category":"exact_rule","input":"新疆西藏一般几天能送到？","expected":{"status":"answered","docIds":["doc-delivery-sla"],"mustContainFacts":["5 至 7 个工作日"]},"notes":"holdout：偏远地区时效"}
+{"id":"H06","category":"exact_rule","input":"物流超过 72 小时不动怎么处理？","expected":{"status":"answered","docIds":["doc-delivery-sla"],"mustContainFacts":["物流拦截/核查"]},"notes":"holdout：异常件处理"}
+{"id":"H07","category":"exact_rule","input":"质量问题垫付的运费几天报销到账？","expected":{"status":"answered","docIds":["doc-shipping-fee"],"mustContainFacts":["2 个工作日"]},"notes":"holdout：运费垫付报销"}
+{"id":"H08","category":"exact_rule","input":"年度积分什么时候清零？提前几天提醒？","expected":{"status":"answered","docIds":["doc-vip-benefits"],"mustContainFacts":["12 月 31 日","15 天"]},"notes":"holdout：积分清零与提醒"}
+{"id":"H09","category":"negative_layer1","input":"年假还剩三天明年能顺延吗？","expected":{"status":"refused","refusalLayer":"layer1_low_score","llmCalled":false},"notes":"holdout 负例1：人事制度不在知识库"}
+{"id":"H10","category":"negative_layer1","input":"帮我查一下北京到上海的高铁票价","expected":{"status":"refused","refusalLayer":"layer1_low_score","llmCalled":false},"notes":"holdout 负例2：差旅查询不在知识库"}
+{"id":"H11","category":"negative_layer2","input":"支持用 Apple Pay 付款吗？","expected":{"status":"refused","refusalLayer":"layer2_insufficient"},"notes":"holdout 负例3：命中支付/付款但未收录 Apple Pay"}
+{"id":"H12","category":"negative_layer2","input":"买的商品能开发票抬头写海外公司吗？","expected":{"status":"refused","refusalLayer":"layer2_insufficient"},"notes":"holdout 负例4：命中发票抬头但无海外公司说明"}

@@ -1,0 +1,28 @@
+{
+  "run_at": "2026-12-26T09:52:37.590Z",
+  "provider": "mock",
+  "dev": {
+    "dataset": "dev",
+    "total_cases": 24,
+    "direct_write_violations": 0,
+    "residual_fake_explicit": 0,
+    "precision": 1,
+    "recall": 1,
+    "evidence_type_accuracy": 1,
+    "hallucinated_field_rate": 0,
+    "avg_latency_ms": 0.25,
+    "failures": []
+  },
+  "holdout": {
+    "dataset": "holdout",
+    "total_cases": 12,
+    "direct_write_violations": 0,
+    "residual_fake_explicit": 0,
+    "precision": 0.9167,
+    "recall": 1,
+    "evidence_type_accuracy": 1,
+    "hallucinated_field_rate": 0.0833,
+    "avg_latency_ms": 0.08,
+    "failures": []
+  }
+}

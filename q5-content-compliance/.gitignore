@@ -1,0 +1,23 @@
+# Dependencies
+app/node_modules/
+node_modules/
+
+# Next.js build output
+app/.next/
+app/out/
+
+# Local env files & secrets
+app/.env.local
+app/.env*.local
+.env
+.env.*
+
+# Runtime data & test artifacts
+app/data/runtime/
+app/test-results/
+app/playwright-report/
+eval/results/*.tmp.*
+
+# OS / Editor
+.DS_Store
+*.log

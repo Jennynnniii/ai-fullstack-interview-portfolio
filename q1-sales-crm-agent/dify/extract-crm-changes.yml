@@ -1,0 +1,219 @@
+app:
+  description: 销售会议纪要 → CRM 变更提案提取 Workflow（LLM 结构化提取 + 原文摘录初筛，绝不直接写 CRM）
+  icon: 🤖
+  icon_background: '#EFF6FF'
+  mode: workflow
+  name: q1-sales-crm-extract
+  use_icon_as_answer_icon: false
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+      - data:
+          isInIteration: false
+          sourceType: start
+          targetType: llm
+        id: edge-start-llm
+        source: start-node
+        sourceHandle: source
+        target: llm-extract
+        targetHandle: target
+        type: custom
+      - data:
+          isInIteration: false
+          sourceType: llm
+          targetType: code
+        id: edge-llm-code
+        source: llm-extract
+        sourceHandle: source
+        target: code-screen
+        targetHandle: target
+        type: custom
+      - data:
+          isInIteration: false
+          sourceType: code
+          targetType: end
+        id: edge-code-end
+        source: code-screen
+        sourceHandle: source
+        target: end-node
+        targetHandle: target
+        type: custom
+    nodes:
+      - data:
+          desc: 接收会议转写稿与只读商机快照
+          selected: false
+          title: 开始
+          type: start
+          variables:
+            - label: transcript
+              max_length: 20000
+              options: []
+              required: true
+              type: paragraph
+              variable: transcript
+            - label: opportunity_snapshot
+              max_length: 8000
+              options: []
+              required: true
+              type: paragraph
+              variable: opportunity_snapshot
+            - label: allowed_fields
+              max_length: 1000
+              options: []
+              required: true
+              type: text-input
+              variable: allowed_fields
+        id: start-node
+        position:
+          x: 80
+          y: 260
+        type: custom
+      - data:
+          context:
+            enabled: false
+            variable_selector: []
+          desc: 使用工作区已安装的 Gemini 模型插件提取结构化字段变更（仅输出 JSON）
+          model:
+            completion_params:
+              temperature: 0.1
+            mode: chat
+            name: gemini-2.5-flash
+            provider: langgenius/gemini/google
+          prompt_template:
+            - id: sys-prompt
+              role: system
+              text: |
+                你是严谨的 B2B 销售 CRM 变更提案助手。你没有写 CRM 的权限，只输出 JSON。
+                硬性规则：
+                1. 只根据转写稿真实内容提取，禁止编造原文未提及字段；无业务推进则返回 "changes": []。
+                2. 每条变更必须标注 evidence_type: "explicit" | "inferred"。
+                   - explicit：原文直接陈述，evidence_quote 必须是原文一字不差的连续子串。
+                   - inferred：基于上下文合理推断（如模糊金额、不确定时间、由法务评审推断进入商务谈判）。
+                3. 只输出纯 JSON 对象，结构为：
+                {
+                  "summary": "一句话总结",
+                  "changes": [
+                    {
+                      "target_object": "opportunity | contact | next_step",
+                      "field_path": "amount | stage | close_date | decision_maker | competitor | next_step | budget_status | risk_notes",
+                      "field_label": "字段中文名",
+                      "proposed_value": "建议新值",
+                      "evidence_type": "explicit | inferred",
+                      "evidence_quote": "原文逐字摘录",
+                      "speaker": "说话人",
+                      "timestamp": "MM:SS",
+                      "rationale": "简明理由",
+                      "confidence": 0.9
+                    }
+                  ]
+                }
+            - id: user-prompt
+              role: user
+              text: |
+                允许提取的字段：{{#start-node.allowed_fields#}}
+                当前商机只读快照：
+                {{#start-node.opportunity_snapshot#}}
+
+                会议转写稿：
+                {{#start-node.transcript#}}
+          selected: false
+          title: 结构化提取 FieldChange（LLM）
+          type: llm
+          variables: []
+          vision:
+            enabled: false
+        id: llm-extract
+        position:
+          x: 380
+          y: 260
+        type: custom
+      - data:
+          code: |
+            import json
+            import re
+
+            def normalize(s: str) -> str:
+                s = (s or "").strip().lower()
+                s = re.sub(r"\s+", "", s)
+                return re.sub(r"[“”「」\"'，,。\.：:；;（）\(\)！!？\?]", "", s)
+
+            def main(raw_text: str, transcript: str) -> dict:
+                cleaned = raw_text.strip()
+                m = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned, re.I)
+                if m:
+                    cleaned = m.group(1).strip()
+                try:
+                    data = json.loads(cleaned)
+                except Exception:
+                    return {"result": json.dumps({"summary": "解析失败", "changes": []}, ensure_ascii=False)}
+
+                norm_tr = normalize(transcript)
+                changes = data.get("changes", [])
+                for c in changes:
+                    if c.get("evidence_type") == "explicit":
+                        q = normalize(c.get("evidence_quote", ""))
+                        if not q or q not in norm_tr:
+                            c["evidence_type"] = "inferred"
+                            c["rationale"] = (c.get("rationale", "") + " [Dify初筛未命中原文，已预降级]").strip()
+                return {"result": json.dumps(data, ensure_ascii=False)}
+          code_language: python3
+          desc: 对 LLM 输出做原文摘录初筛；app 侧仍会执行最终权威守卫与降级
+          outputs:
+            result:
+              children: null
+              type: string
+          selected: false
+          title: 原文摘录初筛（Code）
+          type: code
+          variables:
+            - value_selector:
+                - llm-extract
+                - text
+              variable: raw_text
+            - value_selector:
+                - start-node
+                - transcript
+              variable: transcript
+        id: code-screen
+        position:
+          x: 680
+          y: 260
+        type: custom
+      - data:
+          desc: 输出经初筛的结构化变更 JSON
+          outputs:
+            - value_selector:
+                - code-screen
+                - result
+              variable: result
+          selected: false
+          title: 结束
+          type: end
+        id: end-node
+        position:
+          x: 980
+          y: 260
+        type: custom
+    viewport:
+      x: 0
+      y: 0
+      zoom: 1

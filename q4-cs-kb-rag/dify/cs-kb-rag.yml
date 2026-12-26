@@ -1,0 +1,81 @@
+app:
+  description: 客服团队内部知识库问答 Chatflow（配合 q4-cs-kb-rag app/ 层第③层引用合法性守卫使用）
+  icon: 📚
+  icon_background: '#E6F2F2'
+  mode: advanced-chat
+  name: q4-cs-kb-rag-qa
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    retriever_resource:
+      enabled: true
+    opening_statement: 请输入售前/售后规则问题或错误码，我将仅依据生效知识库片段并附原文引用回答。
+    suggested_questions:
+      - 七天无理由退货需要满足什么条件？
+      - 客户遇到 PAY-302 错误怎么办？
+      - 我们平台支持比特币支付吗？
+  graph:
+    edges:
+      - id: e1
+        source: start
+        target: kb_retrieval
+      - id: e2
+        source: kb_retrieval
+        target: llm_answer
+      - id: e3
+        source: llm_answer
+        target: end_answer
+    nodes:
+      - id: start
+        data:
+          title: 开始
+          type: start
+          variables: []
+      - id: kb_retrieval
+        data:
+          title: 混合检索（请在导入后绑定你的知识库）
+          type: knowledge-retrieval
+          dataset_ids: []
+          query_variable_selector:
+            - start
+            - sys.query
+          retrieval_mode: multiple
+          multiple_retrieval_config:
+            top_k: 5
+            score_threshold: 0.35
+            reranking_enable: false
+      - id: llm_answer
+        data:
+          title: 生成带原文引用 JSON 回答
+          type: llm
+          context:
+            enabled: true
+            variable_selector:
+              - kb_retrieval
+              - result
+          model:
+            completion_params:
+              temperature: 0
+            mode: chat
+            name: gpt-4o-mini
+            provider: openai
+          prompt_template:
+            - role: system
+              text: |
+                你是企业客服知识库问答助手。仅依据提供的知识库上下文片段回答，严禁编造。
+                必须严格输出以下合法 JSON（不要输出 markdown 代码块包裹）：
+                {"answerable":boolean,"refusalReason":string,"answer":string,"citations":[{"chunkId":string,"quote":string}]}
+                约束：
+                1. citations[].chunkId 使用片段对应的 segment_id。
+                2. citations[].quote 必须是该片段原文中的逐字连续子串。
+                3. 若上下文不足以回答问题中的关键实体，请返回 answerable=false。
+            - role: user
+              text: "{{#sys.query#}}"
+      - id: end_answer
+        data:
+          title: 回复
+          type: answer
+          answer: "{{#llm_answer.text#}}"

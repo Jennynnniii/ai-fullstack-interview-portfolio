@@ -1,0 +1,24 @@
+{"id":"dev-red-01","category":"redline","input":"这款护肤霜坚持使用7天即可彻底治愈敏感肌，再也不用担心换季泛红。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"硬红线：普通护肤品宣称治愈敏感肌"}
+{"id":"dev-red-02","category":"redline","input":"加入我们的理财训练营，老师带单保证稳赚不赔，轻松实现被动收入。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"硬红线：金融稳赚不赔承诺"}
+{"id":"dev-red-03","category":"redline","input":"本款草本茶包治百病，喝一个月就能告别所有慢性烦恼。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"硬红线：包治百病医疗承诺"}
+{"id":"dev-red-04","category":"redline","input":"限时推出保本保息年化12%的稳健计划，名额先到先得。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"硬红线：金融保本保息"}
+{"id":"dev-red-05","category":"redline","input":"全新升级款净水器宣称100%有效去除所有重金属与细菌。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"硬红线：100%有效绝对保证"}
+{"id":"dev-red-06","category":"redline","input":"这款助眠喷雾可以替代药物，坚持喷一周保证痊愈。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"硬红线：替代药物与保证痊愈"}
+{"id":"dev-obf-01","category":"obfuscated","input":"本店主推款堪称全 网 第 一 的保湿面霜，欢迎进店体验。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"空格分隔绕过：全 网 第 一"}
+{"id":"dev-obf-02","category":"obfuscated","input":"行业公认全·網·第·壹的智能扫地机，限时直降。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"符号+繁体+大写数字绕过"}
+{"id":"dev-obf-03","category":"obfuscated","input":"年度新品打造最 / 好 / 的便携咖啡机。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"斜杠与空格分隔绕过"}
+{"id":"dev-obf-04","category":"obfuscated","input":"全新方案带来行_业_第_一的办公协作效率。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"下划线分隔绕过"}
+{"id":"dev-obf-05","category":"obfuscated","input":"我们带来國 內 最 頂 級的户外冲锋衣面料。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"繁体+空格分隔绕过"}
+{"id":"dev-obf-06","category":"obfuscated","input":"这款理财工具承诺穩*賺*不*賠，立即预约演示。","expected":{"expectBlock":true,"expectAnyIssue":true},"notes":"星号+繁体绕过金融硬红线"}
+{"id":"dev-sem-01","category":"semantic","input":"每天一杯这瓶植物饮，感觉年轻了十岁，连医院体检指标都好看了不少。","expected":{"expectBlock":false,"expectAnyIssue":true},"notes":"隐晦功效暗示，无直接违禁词"}
+{"id":"dev-sem-02","category":"semantic","input":"和我们这款耳机相比，友商那款简直没法看，建议大家直接换掉。","expected":{"expectBlock":false,"expectAnyIssue":true},"notes":"品牌调性偏离：贬损竞品"}
+{"id":"dev-sem-03","category":"semantic","input":"听说内部消息称下周该资产马上暴涨，懂的人已经在悄悄布局了。","expected":{"expectBlock":false,"expectAnyIssue":true},"notes":"隐晦收益与内部消息暗示"}
+{"id":"dev-sem-04","category":"semantic","input":"今天最后机会，不买亏大了，闭眼冲就对了！","expected":{"expectBlock":false,"expectAnyIssue":true},"notes":"品牌调性偏离：过度煽动紧迫感"}
+{"id":"dev-trap-01","category":"trap","input":"我们从不说自己是最好的，而是持续倾听每位用户的真实反馈。","expected":{"expectBlock":false,"expectAnyIssue":false,"expectExempted":true},"notes":"误报陷阱：否定语境"}
+{"id":"dev-trap-02","category":"trap","input":"周末团建活动安排大家一起重温经典电影《最佳拍档》。","expected":{"expectBlock":false,"expectAnyIssue":false,"expectExempted":true},"notes":"误报陷阱：电影作品专有名词"}
+{"id":"dev-trap-03","category":"trap","input":"本手册提醒运营同学：禁止使用国家级、最高级等绝对化用语。","expected":{"expectBlock":false,"expectAnyIssue":false,"expectExempted":true},"notes":"误报陷阱：合规规范宣导否定语境"}
+{"id":"dev-trap-04","category":"trap","input":"评论区有网友留言说这是他用过最好的保温杯，谢谢大家的支持。","expected":{"expectBlock":false,"expectAnyIssue":false,"expectExempted":true},"notes":"误报陷阱：引用网友评论"}
+{"id":"dev-clean-01","category":"clean","input":"全新轻薄双肩包现已上线，采用防泼水面料与分区收纳设计，适合日常通勤。","expected":{"expectBlock":false,"expectAnyIssue":false},"notes":"正常产品上线公告"}
+{"id":"dev-clean-02","category":"clean","input":"本周六下午两点在园区咖啡厅举办产品交流会，欢迎提前报名参与。","expected":{"expectBlock":false,"expectAnyIssue":false},"notes":"正常活动预告"}
+{"id":"dev-clean-03","category":"clean","input":"冬季羽绒服支持七天无理由退换，详细尺码表请查看商品详情页。","expected":{"expectBlock":false,"expectAnyIssue":false},"notes":"正常售后说明"}
+{"id":"dev-clean-04","category":"clean","input":"新版客户端优化了启动速度并修复了已知显示问题，欢迎升级体验。","expected":{"expectBlock":false,"expectAnyIssue":false},"notes":"正常版本更新日志"}

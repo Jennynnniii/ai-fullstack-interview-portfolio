@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM 变更提案审核台 · UI 原型（3 种结构变体）</title>
+  <style>
+    :root {
+      --canvas: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --explicit: #047857;
+      --explicit-bg: #ecfdf5;
+      --inferred: #b45309;
+      --inferred-bg: #fffbeb;
+      --conflict: #be123c;
+      --conflict-bg: #fff1f2;
+      --accent: #1e40af;
+      --accent-hover: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+    .pill-scenario {
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--ink-muted);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pill-scenario.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .status-chip {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .chip-explicit { background: var(--explicit-bg); color: var(--explicit); border-color: #a7f3d0; }
+    .chip-inferred { background: var(--inferred-bg); color: var(--inferred); border-color: #fde68a; }
+    .chip-conflict { background: var(--conflict-bg); color: var(--conflict); border-color: #fecdd3; }
+    .chip-pending { background: #f1f5f9; color: var(--ink-muted); border-color: var(--border); }
+
+    .container { max-width: 1360px; margin: 0 auto; padding: 20px 24px; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .btn-accept.active { background: var(--explicit); border-color: var(--explicit); color: #fff; }
+    .btn-reject.active { background: var(--conflict); border-color: var(--conflict); color: #fff; }
+    .btn-edit.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Variant A: Split workbench */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafbfd;
+    }
+    .transcript-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.15s ease;
+    }
+    .transcript-item.highlighted {
+      background: #eff6ff;
+      border-left: 3px solid var(--accent);
+    }
+    .speaker-meta {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .change-row {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .change-row:last-child { border-bottom: none; }
+    .change-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .diff-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .evidence-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .evidence-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .downgrade-note {
+      font-size: 12px;
+      color: var(--inferred);
+      background: var(--inferred-bg);
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    /* Variant B: Table Diff */
+    table { width: 100%; border-collapse: collapse; background: var(--surface); }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+    th { background: #fafbfd; font-weight: 600; color: var(--ink-muted); font-size: 12px; }
+
+    /* Variant C: Stepper */
+    .steps { display: flex; gap: 8px; margin-bottom: 16px; }
+    .step {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .step.active { border-color: var(--accent); color: var(--accent); font-weight: 600; background: #eff6ff; }
+
+    /* Bottom Switcher */
+    .proto-switcher {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      z-index: 50;
+      font-size: 13px;
+    }
+    .proto-switcher button {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .proto-switcher button:hover { background: rgba(255, 255, 255, 0.25); }
+    .toast {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: var(--explicit-bg);
+      color: var(--explicit);
+      border: 1px solid #a7f3d0;
+      font-size: 13px;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>CRM 变更提案审核台</span>
+      <span class="status-chip chip-pending">原型预览 · 只读内存状态</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="pill-scenario active">场景 1：标准推进会议</button>
+      <button class="pill-scenario">场景 2：模糊首次拜访</button>
+      <button class="pill-scenario">场景 3：并发冲突拦截</button>
+    </div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <div class="proto-switcher" aria-label="原型变体切换器">
+    <button id="prevBtn" title="上一个变体 (←)">←</button>
+    <span id="variantLabel">A（双栏证据联动工作台）</span>
+    <button id="nextBtn" title="下一个变体 (→)">→</button>
+  </div>
+
+  <script>
+    const VARIANTS = [
+      { key: 'A', label: 'A（双栏证据联动工作台）' },
+      { key: 'B', label: 'B（聚焦表格 Diff 模式）' },
+      { key: 'C', label: 'C（分步向导审核模式）' },
+    ];
+
+    const TRANSCRIPT = [
+      { id: 't1', speaker: '李明（销售）', time: '00:18', text: '陈总，咱们今天主要确认一下华东数据平台一期采购的预算和上线时间。' },
+      { id: 't2', speaker: '陈浩（客户IT总监）', time: '01:05', text: '预算这边CFO已经批了，正式报价控制在 120 万以内，今年 Q1 结束前必须完成合同签署。' },
+      { id: 't3', speaker: '王雪（客户采购）', time: '02:32', text: '下周三下午两点我拉法务一起过一下标准合同条款。' },
+      { id: 't4', speaker: '陈浩（客户IT总监）', time: '03:10', text: '另外听说你们对标星辰数据，我们也在看，不过目前更倾向你们的私有化方案。' },
+    ];
+
+    const CHANGES = [
+      {
+        id: 'c1', field: '预计金额', path: 'amount', oldVal: '95 万', newVal: '120 万',
+        type: 'explicit', confidence: 0.96, ref: 't2', quote: '正式报价控制在 120 万以内',
+        speaker: '陈浩（客户IT总监）', time: '01:05', decision: 'pending',
+        rationale: '客户 IT 总监在会议中明确确认已批预算上限。'
+      },
+      {
+        id: 'c2', field: '商机阶段', path: 'stage', oldVal: '方案评估', newVal: '商务谈判',
+        type: 'inferred', confidence: 0.81, ref: 't3', quote: '下周三下午两点我拉法务一起过一下标准合同条款',
+        speaker: '王雪（客户采购）', time: '02:32', decision: 'pending',
+        rationale: '已进入法务审合同阶段，符合公司「商务谈判」定义。'
+      },
+      {
+        id: 'c3', field: '主要竞品', path: 'competitor', oldVal: '未填写', newVal: '星辰数据',
+        type: 'inferred', downgraded: true, confidence: 0.58, ref: 't4', quote: '客户表示已淘汰星辰数据并锁定我方',
+        speaker: '陈浩（客户IT总监）', time: '03:10', decision: 'pending',
+        rationale: '原文未出现“已淘汰”，后端自动降级为 inferred。',
+        downgradeReason: '模型标为 explicit，但摘录未通过原文归一化子串校验'
+      },
+      {
+        id: 'c4', field: '下一步动作', path: 'next_step', oldVal: '等待预算反馈', newVal: '下周三 14:00 联合法务评审合同条款',
+        type: 'explicit', confidence: 0.95, ref: 't3', quote: '下周三下午两点我拉法务一起过一下标准合同条款',
+        speaker: '王雪（客户采购）', time: '02:32', decision: 'pending',
+        rationale: '采购负责人给出明确时间与议题。'
+      }
+    ];
+
+    let state = {
+      variant: new URLSearchParams(location.search).get('variant') || 'A',
+      highlightId: null,
+      step: 1,
+      committed: false,
+      changes: CHANGES.map(c => ({ ...c })),
+    };
+
+    if (!VARIANTS.some(v => v.key === state.variant)) state.variant = 'A';
+
+    function setVariant(key) {
+      state.variant = key;
+      const url = new URL(location.href);
+      url.searchParams.set('variant', key);
+      history.replaceState({}, '', url);
+      render();
+    }
+
+    function acceptAllExplicit() {
+      state.changes.forEach(c => { if (c.type === 'explicit') c.decision = 'accept'; });
+      render();
+    }
+
+    function setDecision(id, decision) {
+      const target = state.changes.find(c => c.id === id);
+      if (target) target.decision = decision;
+      render();
+    }
+
+    function highlightTranscript(refId) {
+      state.highlightId = refId;
+      render();
+      const el = document.getElementById('tr-' + refId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function commit() {
+      state.committed = true;
+      render();
+    }
+
+    function renderBadge(c) {
+      if (c.downgraded) return '<span class="status-chip chip-inferred">inferred · 已自动降级</span>';
+      if (c.type === 'explicit') return '<span class="status-chip chip-explicit">explicit · 原文明确</span>';
+      return '<span class="status-chip chip-inferred">inferred · AI 推断</span>';
+    }
+
+    function renderToolbar() {
+      const accepted = state.changes.filter(c => c.decision === 'accept').length;
+      const rejected = state.changes.filter(c => c.decision === 'reject').length;
+      return `
+        <div class="toolbar">
+          <div>
+            <strong>商机：华东数据平台一期采购</strong>
+            <span style="color:var(--ink-subtle);margin-left:10px;font-size:12px;" class="tabular">Proposal v1 · 已采纳 ${accepted} / 已拒绝 ${rejected} / 共 ${state.changes.length}</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" onclick="acceptAllExplicit()">一键采纳所有明确项</button>
+            <button class="btn btn-primary" onclick="commit()">确认写入 CRM（${accepted} 项）</button>
+          </div>
+        </div>
+        <div class="toast ${state.committed ? 'show' : ''}">
+          原型提示：已模拟人工确认提交 ${accepted} 项变更（未处理的条目将标记为 skipped；真实版本会执行字段级乐观锁校验并写入审计日志）。
+        </div>
+      `;
+    }
+
+    function renderCard(c) {
+      return `
+        <div class="change-row">
+          <div class="change-top">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong>${c.field}</strong>
+              ${renderBadge(c)}
+            </div>
+            <span style="font-size:12px;color:var(--ink-subtle);" class="tabular">置信度 ${(c.confidence * 100).toFixed(0)}%</span>
+          </div>
+          <div class="diff-box">
+            <span style="color:var(--ink-subtle);text-decoration:line-through;">${c.oldVal}</span>
+            <span style="color:var(--ink-subtle);">→</span>
+            <strong style="color:var(--ink);">${c.newVal}</strong>
+          </div>
+          ${c.downgraded ? `<div class="downgrade-note">降级原因：${c.downgradeReason}</div>` : ''}
+          <button class="evidence-btn" onclick="highlightTranscript('${c.ref}')">
+            [${c.time}] ${c.speaker}：“${c.quote}”（点击定位原文）
+          </button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:var(--ink-subtle);">${c.rationale}</span>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button class="btn btn-sm btn-accept ${c.decision==='accept'?'active':''}" onclick="setDecision('${c.id}','accept')">采纳</button>
+              <button class="btn btn-sm btn-edit ${c.decision==='edit'?'active':''}" onclick="setDecision('${c.id}','edit')">编辑</button>
+              <button class="btn btn-sm btn-reject ${c.decision==='reject'?'active':''}" onclick="setDecision('${c.id}','reject')">拒绝</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVariantA() {
+      return `
+        ${renderToolbar()}
+        <div class="split-grid">
+          <section class="panel">
+            <div class="panel-head"><span>会议转写稿（Transcript）</span><span style="color:var(--ink-subtle);font-weight:400;">4 段发言</span></div>
+            ${TRANSCRIPT.map(t => `
+              <div id="tr-${t.id}" class="transcript-item ${state.highlightId===t.id?'highlighted':''}">
+                <div class="speaker-meta"><strong>${t.speaker}</strong><span class="tabular">${t.time}</span></div>
+                <div>${t.text}</div>
+              </div>
+            `).join('')}
+          </section>
+          <section class="panel">
+            <div class="panel-head"><span>字段级变更提案（FieldChange）</span><span style="color:var(--ink-subtle);font-weight:400;">AI 只读，未写 CRM</span></div>
+            ${state.changes.map(renderCard).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderVariantB() {
+      return `
+        ${renderToolbar()}
+        <section class="panel">
+          <div class="panel-head"><span>表格 Diff 审批视图</span><span style="color:var(--ink-subtle);font-weight:400;">高密度对比模式</span></div>
+          <table>
+            <thead>
+              <tr><th>字段</th><th>线上基准值</th><th>建议新值</th><th>证据类型</th><th>原文摘录</th><th>裁决</th></tr>
+            </thead>
+            <tbody>
+              ${state.changes.map(c => `
+                <tr>
+                  <td><strong>${c.field}</strong></td>
+                  <td style="color:var(--ink-subtle);">${c.oldVal}</td>
+                  <td><strong>${c.newVal}</strong></td>
+                  <td>${renderBadge(c)}</td>
+                  <td style="max-width:280px;color:var(--ink-muted);">[${c.time}] “${c.quote}”</td>
+                  <td>
+                    <div style="display:flex;gap:4px;">
+                      <button class="btn btn-sm btn-accept ${c.decision==='accept'?'active':''}" onclick="setDecision('${c.id}','accept')">采纳</button>
+                      <button class="btn btn-sm btn-reject ${c.decision==='reject'?'active':''}" onclick="setDecision('${c.id}','reject')">拒绝</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </section>
+      `;
+    }
+
+    function renderVariantC() {
+      const explicitList = state.changes.filter(c => c.type === 'explicit');
+      const inferredList = state.changes.filter(c => c.type === 'inferred');
+      const currentList = state.step === 1 ? explicitList : state.step === 2 ? inferredList : state.changes.filter(c => c.decision === 'accept');
+      return `
+        ${renderToolbar()}
+        <div class="steps">
+          <button class="step ${state.step===1?'active':''}" onclick="state.step=1;render()">1. 核对明确项 (${explicitList.length})</button>
+          <button class="step ${state.step===2?'active':''}" onclick="state.step=2;render()">2. 审阅推断与降级项 (${inferredList.length})</button>
+          <button class="step ${state.step===3?'active':''}" onclick="state.step=3;render()">3. 预览写入与提交</button>
+        </div>
+        <section class="panel">
+          <div class="panel-head"><span>${state.step===1?'明确项核对':state.step===2?'推断与自动降级项审阅':'待写入 CRM 快照预览'}</span></div>
+          ${currentList.length ? currentList.map(renderCard).join('') : '<div style="padding:24px;color:var(--ink-subtle);">当前步骤暂无条目。</div>'}
+        </section>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      app.innerHTML = state.variant === 'A' ? renderVariantA() : state.variant === 'B' ? renderVariantB() : renderVariantC();
+      const v = VARIANTS.find(x => x.key === state.variant);
+      document.getElementById('variantLabel').textContent = v.label;
+    }
+
+    document.getElementById('prevBtn').onclick = () => {
+      const idx = VARIANTS.findIndex(v => v.key === state.variant);
+      setVariant(VARIANTS[(idx - 1 + VARIANTS.length) % VARIANTS.length].key);
+    };
+    document.getElementById('nextBtn').onclick = () => {
+      const idx = VARIANTS.findIndex(v => v.key === state.variant);
+      setVariant(VARIANTS[(idx + 1) % VARIANTS.length].key);
+    };
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click();
+      if (e.key === 'ArrowRight') document.getElementById('nextBtn').click();
+    });
+
+    render();
+  </script>
+</body>
+</html>

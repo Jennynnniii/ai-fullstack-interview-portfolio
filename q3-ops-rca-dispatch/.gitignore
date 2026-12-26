@@ -1,0 +1,24 @@
+# Dependencies & build output
+app/node_modules/
+app/.next/
+app/out/
+app/dist/
+app/coverage/
+
+# Local environment variables & secrets
+app/.env.local
+app/.env*.local
+.env
+.env.local
+
+# Runtime data & test artifacts
+app/data/runtime/
+app/test-results/
+app/playwright-report/
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

@@ -1,0 +1,97 @@
+# Dify Workflow DSL 草案：运维工单异步根因分析（RCA）
+# 说明：本文件为可直接参考导入 Dify Cloud 的 Workflow 草案。
+# Dify 只承担 [L] 异步根因分析节点；Fast Path、日志降噪、证据白名单校验（[G]）与 SSE 推送均留在 app/ 中。
+app:
+  description: "运维工单异步根因分析 Workflow：输入告警摘要与降噪日志窗口，输出带 log_id 的结构化根因假设 JSON。"
+  icon: "🔍"
+  icon_background: "#EFF6FF"
+  mode: workflow
+  name: "ops-rca-analysis"
+kind: app
+version: 0.1.5
+workflow:
+  environment_variables: []
+  features: {}
+  graph:
+    edges:
+      - id: edge-start-llm
+        source: node-start
+        target: node-llm-rca
+      - id: edge-llm-end
+        source: node-llm-rca
+        target: node-end
+    nodes:
+      - data:
+          desc: "接收来自 app/ 的告警摘要与降噪后的日志窗口文本"
+          title: "Start"
+          type: start
+          variables:
+            - label: "告警标题与摘要"
+              max_length: 2000
+              required: true
+              type: paragraph
+              variable: alert_context
+            - label: "降噪日志窗口（每行含唯一 log_id）"
+              max_length: 30000
+              required: true
+              type: paragraph
+              variable: denoised_logs_text
+        id: node-start
+        type: custom
+      - data:
+          context:
+            enabled: false
+            variable_selector: []
+          desc: "生成带 log_id 证据引用的结构化 JSON 根因假设"
+          model:
+            completion_params:
+              temperature: 0.1
+            mode: chat
+            name: gpt-4o-mini
+            provider: openai
+          prompt_template:
+            - id: sys-prompt
+              role: system
+              text: |
+                你是资深 SRE 根因分析助手。请仅基于输入的降噪日志窗口给出根因假设。
+                硬性规则：
+                1. 每条假设的 evidence_log_ids 只能引用日志窗口中真实存在的 log_id，严禁编造。
+                2. 若日志信息不足，必须将 overall_status 设为 "insufficient_evidence"，confidence 设为 "low"。
+                3. 仅输出符合以下结构的纯 JSON：
+                {
+                  "overall_status": "supported | insufficient_evidence",
+                  "summary": "string",
+                  "hypotheses": [
+                    {
+                      "title": "string",
+                      "summary": "string",
+                      "category": "string",
+                      "confidence": "high | medium | low",
+                      "evidence_log_ids": ["log_id"],
+                      "reasoning": "string",
+                      "suggested_actions": ["string"]
+                    }
+                  ]
+                }
+            - id: usr-prompt
+              role: user
+              text: |
+                告警信息：
+                {{#node-start.alert_context#}}
+
+                降噪日志窗口：
+                {{#node-start.denoised_logs_text#}}
+          title: "LLM 根因分析"
+          type: llm
+        id: node-llm-rca
+        type: custom
+      - data:
+          outputs:
+            - value_selector:
+                - node-llm-rca
+                - text
+              variable: rca_json
+          title: "End"
+          type: end
+        id: node-end
+        type: custom
